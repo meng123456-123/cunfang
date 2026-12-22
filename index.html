@@ -85,6 +85,16 @@ input,select,textarea{-webkit-appearance:none;appearance:none}
 .qty button:active{transform:scale(.94)}
 .qty i{font-style:normal;min-width:34px;text-align:center;font-weight:800;font-size:13.5px;color:var(--red);font-variant-numeric:tabular-nums}
 .thing.flash{background:rgba(226,80,58,.10);border-radius:12px;padding-left:8px;padding-right:8px}
+.ph{width:46px;height:46px;border-radius:12px;background:var(--bg2) center/cover no-repeat;display:grid;place-items:center;font-size:20px;flex:none;overflow:hidden}
+.ph span{line-height:1}
+.ph.has span{display:none}
+.ph.sm{width:38px;height:38px;border-radius:11px;font-size:17px}
+.phr{display:flex;gap:12px;align-items:center;margin-top:6px}
+.phprev{width:88px;height:88px;border-radius:14px;background:var(--bg2) center/cover no-repeat;display:grid;place-items:center;font-size:26px;color:var(--sub);flex:none;overflow:hidden}
+.phopt{display:flex;flex-direction:column;gap:7px}
+#photoModal .big{max-width:92vw;max-height:76vh;border-radius:16px;box-shadow:0 18px 60px rgba(0,0,0,.5)}
+#photoModal .cap{color:#fff;font-size:13px;margin-top:12px;opacity:.9}
+
 .empty{padding:52px 20px;text-align:center;color:var(--sub);font-size:13.5px;line-height:2}
 .empty .big{font-size:38px;display:block;margin-bottom:6px}
 
@@ -203,10 +213,25 @@ textarea.field{resize:vertical;min-height:64px;line-height:1.6}
     </div>
     <label class="lb">备注（选填）</label>
     <input class="field" id="itNote" placeholder="型号、颜色、保质期…">
+    <label class="lb">照片（选填，存进 App 里，删相册也不影响）</label>
+    <div class="phr">
+      <div class="phprev" id="phPrev">📷</div>
+      <div class="phopt">
+        <button class="btn tiny" onclick="pickPhoto()">拍照 / 从相册选</button>
+        <button class="btn tiny danger" id="phDelBtn" onclick="clearPhoto()" style="display:none">去掉照片</button>
+      </div>
+    </div>
     <div class="actions">
       <button class="btn ghost" onclick="closeModal('itemModal')">取消</button>
       <button class="btn primary" onclick="saveItem()">保存</button>
     </div>
+  </div>
+</div>
+
+<div class="modal" id="photoModal" style="background:rgba(10,6,4,.88)" onclick="closePhoto()">
+  <div style="display:flex;flex-direction:column;align-items:center">
+    <img class="big" id="photoBig" alt="">
+    <div class="cap" id="photoCap"></div>
   </div>
 </div>
 
@@ -267,7 +292,7 @@ function renderList(){
         </div></div>`;
       }
       return `<div class="itemwrap"><div class="item" onclick="openLoc('${h.l.id}','${h.it.id}')">
-        <div class="em">${esc(itEmoji(h.it))}</div>
+        ${photoBox(h.it,'sm')}
         <div class="tx"><b>${esc(h.it.name)}</b><span>📍 ${esc(h.l.name)}${h.l.note?' · '+esc(h.l.note):''}</span></div>
         <div class="cnt">${esc(qtyText(h.it))}</div>
       </div></div>`;
@@ -334,7 +359,8 @@ function renderLoc(){
   }
   const items=l.items;
   const body=items.length?items.map(it=>`<div class="thing" id="th_${it.id}" onclick="openItemModal('${l.id}','${it.id}')">
-      <div class="nm"><b>${esc(itEmoji(it))} ${esc(it.name)}</b>
+      ${photoBox(it)}
+      <div class="nm"><b>${esc(it.name)}</b>
         <span>${it.note?esc(it.note)+' · ':''}${daysAgo(it.addedAt)}</span></div>
       <div class="qty" onclick="event.stopPropagation()">
         <button onclick="bumpQty('${l.id}','${it.id}',-1)">−</button>
@@ -362,6 +388,158 @@ function renderLoc(){
       </div>
     </div>
   </div>`;
+  paintPhotos();
+}
+
+
+/* ================= 照片（存 IndexedDB，和相册无关） ================= */
+const IDB_NAME='cunfang-img', IDB_STORE='imgs';
+function idbOpen(){
+  return new Promise((res,rej)=>{
+    const r=indexedDB.open(IDB_NAME,1);
+    r.onupgradeneeded=()=>{ const d=r.result; if(!d.objectStoreNames.contains(IDB_STORE))d.createObjectStore(IDB_STORE); };
+    r.onsuccess=()=>res(r.result);
+    r.onerror=()=>rej(r.error);
+  });
+}
+async function idbPut(k,blob){
+  const d=await idbOpen();
+  return new Promise((res,rej)=>{
+    const tx=d.transaction(IDB_STORE,'readwrite');
+    tx.objectStore(IDB_STORE).put(blob,k);
+    tx.oncomplete=()=>res(true); tx.onerror=()=>rej(tx.error);
+  });
+}
+async function idbGet(k){
+  try{
+    const d=await idbOpen();
+    return await new Promise((res,rej)=>{
+      const tx=d.transaction(IDB_STORE,'readonly');
+      const q=tx.objectStore(IDB_STORE).get(k);
+      q.onsuccess=()=>res(q.result||null); q.onerror=()=>rej(q.error);
+    });
+  }catch(e){ return null; }
+}
+async function idbDel(k){
+  try{
+    const d=await idbOpen();
+    return await new Promise((res,rej)=>{
+      const tx=d.transaction(IDB_STORE,'readwrite');
+      tx.objectStore(IDB_STORE).delete(k);
+      tx.oncomplete=()=>res(true); tx.onerror=()=>rej(tx.error);
+    });
+  }catch(e){ return false; }
+}
+/* 只求看得清：长边 520px、JPEG 0.72 */
+function compressImg(file,maxSide,quality){
+  maxSide=maxSide||520; quality=quality||0.72;
+  return new Promise((res,rej)=>{
+    const url=URL.createObjectURL(file);
+    const img=new Image();
+    img.onload=()=>{
+      try{
+        let w=img.naturalWidth,h=img.naturalHeight;
+        const k=Math.min(1,maxSide/Math.max(w,h));
+        w=Math.max(1,Math.round(w*k)); h=Math.max(1,Math.round(h*k));
+        const c=document.createElement('canvas'); c.width=w; c.height=h;
+        const cx=c.getContext('2d');
+        cx.fillStyle='#fff'; cx.fillRect(0,0,w,h);
+        cx.drawImage(img,0,0,w,h);
+        URL.revokeObjectURL(url);
+        c.toBlob(b=>b?res(b):rej(new Error('compress failed')),'image/jpeg',quality);
+      }catch(e){ URL.revokeObjectURL(url); rej(e); }
+    };
+    img.onerror=()=>{ URL.revokeObjectURL(url); rej(new Error('bad image')); };
+    img.src=url;
+  });
+}
+function photoBox(it,size){
+  const cls='ph'+(size?' '+size:'')+(it.hasImg?' has':'');
+  return `<div class="${cls}" data-ph="${it.hasImg?it.id:''}" onclick="event.stopPropagation();viewPhoto('${it.id}')"><span>${esc(itEmoji(it))}</span></div>`;
+}
+const phURLs={};
+function paintPhotos(root){
+  const scope=root||document;
+  scope.querySelectorAll('[data-ph]').forEach(async el=>{
+    const id=el.dataset.ph; if(!id||el.dataset.done)return;
+    el.dataset.done='1';
+    const blob=await idbGet(id);
+    if(!blob){
+      el.removeAttribute('data-done');
+      const it=findItem(id);
+      if(it&&it.hasImg){ it.hasImg=false; saveDB(); }
+      return;
+    }
+    if(!phURLs[id]) phURLs[id]=URL.createObjectURL(blob);
+    el.style.backgroundImage='url("'+phURLs[id]+'")';
+    el.classList.add('has');
+  });
+}
+function findItem(id){
+  for(const l of db.locs){ const it=l.items.find(x=>x.id===id); if(it)return it; }
+  return null;
+}
+function findItemWithLoc(id){
+  for(const l of db.locs){ const it=l.items.find(x=>x.id===id); if(it)return {l,it}; }
+  return null;
+}
+async function viewPhoto(id){
+  const hit=findItemWithLoc(id); if(!hit||!hit.it.hasImg)return;
+  let u=phURLs[id];
+  if(!u){
+    const blob=await idbGet(id); if(!blob)return toast('这张照片丢了');
+    u=URL.createObjectURL(blob); phURLs[id]=u;
+  }
+  $('photoBig').src=u;
+  $('photoCap').textContent=hit.it.name+' · '+hit.l.name+(hit.l.note?' · '+hit.l.note:'');
+  $('photoModal').classList.add('show');
+}
+function closePhoto(){
+  $('photoModal').classList.remove('show');
+  $('photoBig').removeAttribute('src');
+}
+/* 物品弹层里的照片编辑 */
+let pendingPhoto=null, pendingPhotoClear=false;
+async function openItemModalPhoto(it){
+  pendingPhoto=null; pendingPhotoClear=false;
+  $('phPrev').style.backgroundImage='';
+  $('phPrev').textContent='📷';
+  $('phDelBtn').style.display='none';
+  if(it&&it.hasImg){
+    const blob=await idbGet(it.id);
+    if(blob){
+      const u=URL.createObjectURL(blob);
+      $('phPrev').textContent='';
+      $('phPrev').style.backgroundImage='url("'+u+'")';
+      $('phDelBtn').style.display='';
+      pendingPhoto=pendingPhoto; // 保持 null：不改就沿用
+      pendingPhotoClear=false;
+    }
+  }
+}
+function pickPhoto(){
+  const inp=document.createElement('input');
+  inp.type='file'; inp.accept='image/*';
+  inp.onchange=async()=>{
+    const f=inp.files&&inp.files[0]; if(!f)return;
+    try{
+      toast('正在压一下照片…',1200);
+      const blob=await compressImg(f,520,0.72);
+      pendingPhoto=blob; pendingPhotoClear=false;
+      const u=URL.createObjectURL(blob);
+      $('phPrev').textContent='';
+      $('phPrev').style.backgroundImage='url("'+u+'")';
+      $('phDelBtn').style.display='';
+      toast('照片好了，别忘了点保存',1600);
+    }catch(e){ toast('这张图读不了，换一张试试'); }
+  };
+  inp.click();
+}
+function clearPhoto(){
+  pendingPhoto=null; pendingPhotoClear=true;
+  $('phPrev').style.backgroundImage='';
+  $('phPrev').textContent='📷';
+  $('phDelBtn').style.display='none';
 }
 
 /* ================= 位置操作 ================= */
@@ -416,6 +594,7 @@ function delLoc(id){
   const l=db.locs.find(x=>x.id===id); if(!l)return;
   const msg=l.items.length?`「${l.name}」里还有 ${l.items.length} 样东西，一起删掉？`:`删掉「${l.name}」？`;
   if(!confirm(msg))return;
+  l.items.forEach(it=>{ if(it.hasImg)idbDel(it.id); });
   db.locs=db.locs.filter(x=>x.id!==id);
   if(db.cur===id)db.cur=db.locs[0]?db.locs[0].id:null;
   saveDB(); renderAll(); toast('删掉了');
@@ -433,6 +612,7 @@ function openItemModal(locId,itemId){
   $('itQty').value=it?it.qty:1;
   $('itUnit').value=it?(it.unit||''):'';
   $('itNote').value=it?(it.note||''):'';
+  openItemModalPhoto(it);
   $('itemModal').classList.add('show');
   setTimeout(()=>$('itName').focus(),120);
 }
@@ -443,19 +623,39 @@ function saveItem(){
   const qty=parseFloat($('itQty').value);
   const unit=$('itUnit').value.trim();
   const note=$('itNote').value.trim();
+  let target=null;
   if(editingItemId){
     const it=l.items.find(x=>x.id===editingItemId);
-    if(it){it.name=name;it.qty=isNaN(qty)?1:qty;it.unit=unit;it.note=note;}
+    if(it){it.name=name;it.qty=isNaN(qty)?1:qty;it.unit=unit;it.note=note;target=it;}
   }else{
-    l.items.unshift({id:uid(),name,qty:isNaN(qty)?1:qty,unit,note,addedAt:Date.now()});
+    target={id:uid(),name,qty:isNaN(qty)?1:qty,unit,note,addedAt:Date.now(),hasImg:false};
+    l.items.unshift(target);
   }
   saveDB(); closeModal('itemModal'); renderAll(); toast('记上了');
+  if(target){
+    if(pendingPhoto){
+      idbPut(target.id,pendingPhoto).then(()=>{
+        target.hasImg=true; saveDB();
+        renderAll();
+      }).catch(()=>toast('照片没存上，再试一次'));
+      if(phURLs[target.id])URL.revokeObjectURL(phURLs[target.id]);
+      delete phURLs[target.id];
+      pendingPhoto=null;
+    }else if(pendingPhotoClear){
+      idbDel(target.id).then(()=>{
+        target.hasImg=false; saveDB();
+        if(phURLs[target.id]){URL.revokeObjectURL(phURLs[target.id]);delete phURLs[target.id];}
+        renderAll();
+      });
+      pendingPhotoClear=false;
+    }
+  }
 }
 function bumpQty(locId,itemId,d){
   const l=db.locs.find(x=>x.id===locId); if(!l)return;
   const it=l.items.find(x=>x.id===itemId); if(!it)return;
   it.qty=Math.max(0,(Number(it.qty)||0)+d);
-  saveDB(); renderLoc(); renderList();
+  saveDB(); renderLoc(); renderList(); paintPhotos();
 }
 
 /* ================= 设置 ================= */
@@ -470,6 +670,7 @@ async function renderSettings(){
     }
   }catch(e){}
   const total=db.locs.reduce((a,l)=>a+l.items.length,0);
+  const photoCount=db.locs.reduce((a,l)=>a+l.items.filter(i=>i.hasImg).length,0);
   const last=db.lastBackup?new Date(db.lastBackup):null;
   const days=last?Math.floor((Date.now()-db.lastBackup)/86400000):null;
   el.innerHTML=`<div class="set">
@@ -484,23 +685,41 @@ async function renderSettings(){
 
     <div class="set-row"><div class="k"><b>存储占用</b><span>已用 ${usage} / 可用约 ${quota}</span></div></div>
 
-    <div class="set-row"><div class="k"><b>登记情况</b><span>${db.locs.length} 个位置 · ${total} 样东西</span></div></div>
+    <div class="set-row"><div class="k"><b>登记情况</b><span>${db.locs.length} 个位置 · ${total} 样东西 · ${photoCount} 张照片</span></div></div>
 
     <div class="set-row"><div class="k"><b>刷新页面</b><span>功能有更新时，点一下就到最新页面</span></div>
       <button class="btn ghost" onclick="refreshApp()">刷新</button></div>
 
-    <div class="set-row"><div class="k"><b>关于</b><span>放哪了 · 本地存放位置登记　v1.0<br>数据只在本机，不上传。iPad 横屏用着更舒服。</span></div></div>
+    <div class="set-row"><div class="k"><b>关于</b><span>放哪了 · 本地存放位置登记　v1.1<br>数据只在本机，不上传。iPad 横屏用着更舒服。</span></div></div>
   </div>`;
 }
-function exportBackup(){
-  const data={app:'cunfang',version:1,exportedAt:new Date().toISOString(),locs:db.locs};
-  const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+function blobToDataURL(b){
+  return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(b)});
+}
+function dataURLToBlob(d){
+  const p=String(d).split(','), mime=(p[0].match(/:(.*?);/)||[,'image/jpeg'])[1];
+  const bin=atob(p[1]||''); const u=new Uint8Array(bin.length);
+  for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
+  return new Blob([u],{type:mime});
+}
+async function exportBackup(){
+  toast('正在打包，有照片会慢几秒…',2500);
+  const photos={};
+  for(const l of db.locs){
+    for(const it of l.items){
+      if(!it.hasImg)continue;
+      const b=await idbGet(it.id);
+      if(b){ try{ photos[it.id]=await blobToDataURL(b); }catch(e){} }
+    }
+  }
+  const data={app:'cunfang',version:2,exportedAt:new Date().toISOString(),locs:db.locs,photos};
+  const blob=new Blob([JSON.stringify(data)],{type:'application/json'});
   const a=document.createElement('a');
   a.href=URL.createObjectURL(blob);
   a.download='放哪了-备份-'+new Date().toISOString().slice(0,10)+'.json';
   a.click();
-  setTimeout(()=>URL.revokeObjectURL(a.href),4000);
-  db.lastBackup=Date.now(); saveDB(); renderSettings(); toast('备份已导出');
+  setTimeout(()=>URL.revokeObjectURL(a.href),6000);
+  db.lastBackup=Date.now(); saveDB(); renderSettings(); toast('备份已导出（含照片）');
 }
 function pickImport(){
   const inp=document.createElement('input');
@@ -515,9 +734,18 @@ function pickImport(){
       else if(Array.isArray(d))locs=d;
       if(!locs)throw new Error('格式不对');
       if(!confirm('导入会覆盖现在的位置和东西，继续？'))return;
-      db.locs=locs.map(l=>({id:l.id||uid(),name:l.name||'没写名字',emoji:l.emoji||'📦',note:l.note||'',items:(l.items||[]).map(it=>({id:it.id||uid(),name:it.name||'东西',qty:it.qty==null?1:it.qty,unit:it.unit||'',note:it.note||'',addedAt:it.addedAt||Date.now()}))}));
+      db.locs=locs.map(l=>({id:l.id||uid(),name:l.name||'没写名字',emoji:l.emoji||'📦',note:l.note||'',items:(l.items||[]).map(it=>({id:it.id||uid(),name:it.name||'东西',qty:it.qty==null?1:it.qty,unit:it.unit||'',note:it.note||'',addedAt:it.addedAt||Date.now(),hasImg:!!it.hasImg}))}));
       db.cur=db.locs[0]?db.locs[0].id:null;
-      saveDB(); renderAll(); toast('导入完成');
+      saveDB();
+      const ph=d.photos||{};
+      const keys=Object.keys(ph);
+      if(keys.length){
+        toast('正在恢复 '+keys.length+' 张照片…',2600);
+        for(const k of keys){
+          try{ await idbPut(k,dataURLToBlob(ph[k])); }catch(e){}
+        }
+      }
+      renderAll(); toast('导入完成');
     }catch(e){toast('这个文件读不了，看看是不是备份文件');}
   };
   inp.click();
@@ -531,7 +759,7 @@ function setMode(m){
   if(m!=='list')document.body.classList.remove('mode-detail');
   renderAll();
 }
-function renderAll(){ renderList(); renderMain(); }
+function renderAll(){ renderList(); renderMain(); paintPhotos(); }
 
 /* ================= 刷新（统一做法：一次重载） ================= */
 function refreshApp(){
