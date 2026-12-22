@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="放哪了">
+<meta name="theme-color" content="#fdf8f5">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>放哪了 · 家里东西存放位置</title>
+<style>
+:root{
+  --bg:#fdf8f5; --bg2:#f7efe9; --card:#ffffff; --text:#2b2320; --sub:#8a7a70;
+  --line:#f0e4dc; --red:#e2503a; --red2:#ff8155; --green:#3aa76d;
+  --shadow:0 6px 20px rgba(120,70,40,.08); --radius:20px;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#17130f;--bg2:#1f1a16;--card:#241d18;--text:#f6efe9;--sub:#a6968b;
+  --line:#3a2e26;--red:#ff6a52;--red2:#ff8a63;--green:#4dc98a;--shadow:0 6px 20px rgba(0,0,0,.28)}
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden}
+body{display:flex;flex-direction:column;background:var(--bg);color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+button{border:0;background:none;cursor:pointer}
+input,select,textarea{-webkit-appearance:none;appearance:none}
+
+/* 顶栏 */
+.topbar{display:flex;align-items:center;gap:10px;padding:max(env(safe-area-inset-top),28px) 16px 10px;
+  background:var(--bg);position:relative;z-index:8;flex:none}
+.logo{width:34px;height:34px;border-radius:11px;background:linear-gradient(140deg,#ffe2d1,#ffd0b8);display:grid;place-items:center;font-size:17px;flex:none}
+.topbar h1{margin:0;font-size:19px;font-weight:800;letter-spacing:.3px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.btn{border-radius:12px;padding:8px 13px;font-weight:700;font-size:13.5px;background:var(--bg2);border:1px solid var(--line);white-space:nowrap}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:linear-gradient(140deg,var(--red),var(--red2));color:#fff;border:0;box-shadow:0 4px 12px rgba(226,80,58,.25)}
+.btn.ghost{background:none;border:1px solid var(--line)}
+.btn.tiny{padding:5px 9px;font-size:12px;border-radius:9px}
+.btn.danger{color:var(--red);border-color:rgba(226,80,58,.3)}
+
+/* 布局 */
+.app{flex:1;display:flex;min-height:0;border-top:1px solid var(--line)}
+.pane{display:flex;flex-direction:column;min-height:0;min-width:0}
+.pane-list{width:320px;border-right:1px solid var(--line);flex:none}
+.pane-main{flex:1;overflow-y:auto}
+.search{display:flex;align-items:center;gap:8px;margin:10px 12px 6px;padding:9px 12px;background:var(--card);border:1px solid var(--line);border-radius:13px}
+.search span{font-size:14px;color:var(--sub)}
+.search input{border:0;outline:none;background:none;flex:1;font-size:14px;min-width:0}
+.list-head{display:flex;align-items:center;gap:8px;padding:6px 14px 4px;font-size:11.5px;color:var(--sub);font-weight:700;letter-spacing:.6px}
+.list-body{flex:1;overflow-y:auto;padding:2px 10px 24px}
+
+/* 位置行 + 物品行 */
+.itemwrap{position:relative;border-radius:14px;overflow:hidden;margin-bottom:4px;touch-action:pan-y}
+.item{display:flex;gap:10px;padding:11px 10px;border-radius:14px;align-items:center;position:relative;z-index:2;background:var(--bg)}
+.item.on{background:var(--card);box-shadow:var(--shadow)}
+.item:active{background:var(--bg2)}
+.item .em{width:38px;height:38px;border-radius:12px;background:linear-gradient(140deg,#fff2e9,#ffe2d1);display:grid;place-items:center;font-size:18px;flex:none}
+@media (prefers-color-scheme:dark){.item .em{background:linear-gradient(140deg,#33261d,#3b2b20)}}
+.item .tx{flex:1;min-width:0}
+.item .tx b{display:block;font-size:14.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item .tx span{font-size:11.5px;color:var(--sub);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item .cnt{font-size:11.5px;font-weight:800;color:var(--sub);background:var(--bg2);border-radius:999px;padding:3px 8px;flex:none}
+.itemact{position:absolute;top:6px;bottom:6px;right:6px;width:70px;display:grid;place-items:center;background:#e34a4a;color:#fff;font-size:13px;font-weight:800;letter-spacing:1px;z-index:3;border-radius:12px;user-select:none;opacity:0;visibility:hidden;pointer-events:none;transform:translateX(14px) scale(.92);transition:opacity .18s,transform .22s cubic-bezier(.22,.8,.3,1)}
+.itemwrap.open .itemact{opacity:1;visibility:visible;pointer-events:auto;transform:none}
+
+/* 主区 */
+.detail{padding:14px 16px 40px;max-width:760px}
+.back-btn{display:none;background:none;border:0;color:var(--red);font-size:13.5px;font-weight:700;padding:0 0 10px;gap:4px}
+.dhead{display:flex;align-items:flex-start;gap:10px;margin-bottom:6px}
+.dhead h1{margin:0;font-size:24px;font-weight:850;letter-spacing:.4px;word-break:break-all}
+.dhead .sub{font-size:12.5px;color:var(--sub);margin-top:5px}
+.dtools{display:flex;gap:7px;margin-left:auto;flex:none}
+.sect{background:var(--card);border-radius:18px;box-shadow:var(--shadow);padding:14px 14px 8px;margin-top:14px}
+.sect h2{margin:0 0 6px;font-size:13px;font-weight:800;color:var(--sub);letter-spacing:1px;display:flex;align-items:center;gap:8px}
+.sect h2 em{font-style:normal;color:var(--sub);font-weight:700;font-size:12px;margin-left:auto}
+.thing{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px dashed var(--line)}
+.thing:last-child{border-bottom:0}
+.thing .nm{flex:1;min-width:0}
+.thing .nm b{display:block;font-size:14.5px;font-weight:700;word-break:break-all}
+.thing .nm span{font-size:11.5px;color:var(--sub);display:block;margin-top:2px}
+.qty{display:flex;align-items:center;gap:2px;flex:none}
+.qty button{width:27px;height:27px;border-radius:9px;background:var(--bg2);color:var(--sub);font-weight:800;font-size:15px;display:grid;place-items:center}
+.qty button:active{transform:scale(.94)}
+.qty i{font-style:normal;min-width:34px;text-align:center;font-weight:800;font-size:13.5px;color:var(--red);font-variant-numeric:tabular-nums}
+.thing.flash{background:rgba(226,80,58,.10);border-radius:12px;padding-left:8px;padding-right:8px}
+.empty{padding:52px 20px;text-align:center;color:var(--sub);font-size:13.5px;line-height:2}
+.empty .big{font-size:38px;display:block;margin-bottom:6px}
+
+/* 设置 */
+.set{padding:16px 16px 40px;max-width:760px}
+.set h1{margin:0 0 4px;font-size:22px}
+.hint{font-size:12.5px;color:var(--sub);margin:0 0 10px;line-height:1.7}
+.set-row{display:flex;align-items:center;gap:14px;padding:15px 0;border-bottom:1px solid var(--line)}
+.set-row .k{flex:1;min-width:0}
+.set-row .k b{display:block;font-size:14.5px}
+.set-row .k span{font-size:12px;color:var(--sub);line-height:1.5;display:block;margin-top:3px}
+
+/* 底部导航 */
+.bottomnav{display:none}
+@media (display-mode:standalone){
+  .topbar{padding-top:max(env(safe-area-inset-top),28px);background:var(--card)}
+}
+@media (min-width:761px){
+  .bottomnav{display:none}
+}
+
+/* 弹层 */
+.modal{position:fixed;inset:0;background:rgba(40,20,10,.42);z-index:60;display:none;align-items:center;justify-content:center;padding:18px}
+.modal.show{display:flex}
+.sheet{background:var(--card);border-radius:20px;padding:20px 18px 16px;width:100%;max-width:440px;max-height:86vh;overflow-y:auto;box-shadow:0 18px 50px rgba(60,30,15,.22)}
+.sheet h2{margin:0 0 6px;font-size:18px}
+.lb{display:block;font-size:12px;font-weight:800;color:var(--sub);margin:12px 0 5px;letter-spacing:.6px}
+.field{width:100%;padding:11px 12px;background:var(--bg2);border:1px solid var(--line);border-radius:12px;font-size:14.5px;outline:none}
+.field:focus{border-color:var(--red2)}
+textarea.field{resize:vertical;min-height:64px;line-height:1.6}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.emopick{display:flex;flex-wrap:wrap;gap:7px;margin-top:7px}
+.emopick button{width:34px;height:34px;border-radius:10px;background:var(--bg2);font-size:17px;display:grid;place-items:center}
+.emopick button.on{background:#ffe2d1;box-shadow:inset 0 0 0 2px var(--red2)}
+.actions{display:flex;gap:9px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
+
+#toast{position:fixed;left:50%;bottom:calc(88px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);
+  background:rgba(43,35,32,.94);color:#fff;padding:10px 16px;border-radius:12px;font-size:13px;opacity:0;pointer-events:none;
+  transition:.25s;z-index:80;max-width:80vw;text-align:center;line-height:1.5}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* 手机：两屏导航 */
+@media (max-width:760px){
+  .app{margin-bottom:calc(56px + env(safe-area-inset-bottom))}
+  .pane-list{width:auto;border-right:0;flex:1;overflow:hidden}
+  body.mode-detail .pane-list{display:none}
+  body.mode-detail .pane-main{display:flex}
+  body:not(.mode-detail) .pane-main{display:none}
+  body.mode-settings .pane-list{display:none}
+  body.mode-settings .pane-main{display:flex}
+  body.mode-detail .topbar .btn.primary{display:none}
+  .bottomnav{display:flex;position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);
+    padding:6px 8px calc(6px + env(safe-area-inset-bottom));z-index:50}
+  .bottomnav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10.5px;color:var(--sub);padding:4px 0}
+  .bottomnav button i{font-style:normal;font-size:20px;display:grid;place-items:center}
+  .bottomnav button.on{color:var(--red)}
+  .app{height:calc(100% - 50px - env(safe-area-inset-top) - 56px - env(safe-area-inset-bottom))}
+  .detail{padding:12px 14px 30px}
+  .back-btn{display:flex}
+  .grid2{grid-template-columns:1fr}
+  .sect{padding:13px 12px 6px}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="logo">📦</div>
+  <h1>放哪了</h1>
+  <button class="btn primary" onclick="openLocModal()">＋ 位置</button>
+</header>
+
+<div class="app">
+  <aside class="pane pane-list">
+    <div class="search"><span>🔍</span><input id="searchInput" placeholder="搜东西，或搜位置" oninput="renderList()"></div>
+    <div class="list-head" id="listHead"></div>
+    <div class="list-body" id="listBody"></div>
+  </aside>
+  <main class="pane pane-main" id="paneMain"></main>
+</div>
+
+<nav class="bottomnav">
+  <button data-bn="list" class="on" onclick="setMode('list');closeDetailOnPhone()"><i>📦</i>清单</button>
+  <button data-bn="settings" onclick="setMode('settings')"><i>⚙️</i>设置</button>
+</nav>
+
+<!-- 位置弹层 -->
+<div class="modal" id="locModal">
+  <div class="sheet">
+    <h2 id="locTitle">新建位置</h2>
+    <p class="hint">位置写大一点的地方，细位置写备注里，比如「阳台衣柜」+「第二层左边那格」。</p>
+    <label class="lb">位置名称</label>
+    <input class="field" id="locName" placeholder="例：阳台衣柜 / 厨房吊柜 / 床底收纳箱">
+    <label class="lb">图标</label>
+    <input class="field" id="locEmoji" placeholder="点下面选，也可以自己打一个字或表情" maxlength="4">
+    <div class="emopick" id="emoPick"></div>
+    <label class="lb">细位置备注（选填）</label>
+    <input class="field" id="locNote" placeholder="例：第二层左边那格">
+    <div class="actions">
+      <button class="btn ghost" onclick="closeModal('locModal')">取消</button>
+      <button class="btn primary" onclick="saveLoc()">保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- 物品弹层 -->
+<div class="modal" id="itemModal">
+  <div class="sheet">
+    <h2 id="itemTitle">添加东西</h2>
+    <p class="hint" id="itemLocHint"></p>
+    <label class="lb">东西名称</label>
+    <input class="field" id="itName" placeholder="例：充电线 / 备用灯泡 / 冬被">
+    <div class="grid2">
+      <div><label class="lb">数量</label><input class="field" id="itQty" type="number" inputmode="decimal" value="1"></div>
+      <div><label class="lb">单位</label><input class="field" id="itUnit" placeholder="个 / 瓶 / 盒 / 条"></div>
+    </div>
+    <label class="lb">备注（选填）</label>
+    <input class="field" id="itNote" placeholder="型号、颜色、保质期…">
+    <div class="actions">
+      <button class="btn ghost" onclick="closeModal('itemModal')">取消</button>
+      <button class="btn primary" onclick="saveItem()">保存</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+/* ================= 数据 ================= */
+const KEY='cunfang-v1';
+const DEF={locs:[],q:'',mode:'list',cur:null,lastBackup:null};
+let db=loadDB();
+
+function loadDB(){
+  try{
+    const raw=localStorage.getItem(KEY);
+    if(!raw)return JSON.parse(JSON.stringify(DEF));
+    const d=Object.assign({},DEF,JSON.parse(raw));
+    if(!Array.isArray(d.locs))d.locs=[];
+    d.locs.forEach(l=>{ if(!Array.isArray(l.items))l.items=[]; });
+    return d;
+  }catch(e){return JSON.parse(JSON.stringify(DEF));}
+}
+function saveDB(){localStorage.setItem(KEY,JSON.stringify(db));}
+function uid(){return 'x'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
+function $(id){return document.getElementById(id)}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function toast(t,ms){const el=$('toast');el.textContent=t;el.classList.add('show');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('show'),ms||1900)}
+function closeModal(id){$(id).classList.remove('show')}
+function curLoc(){return db.locs.find(l=>l.id===db.cur)||null}
+
+/* ================= 渲染：位置列表 / 搜索结果 ================= */
+function renderList(){
+  db.q=$('searchInput').value||'';
+  const q=db.q.trim().toLowerCase();
+  const el=$('listBody');
+  const head=$('listHead');
+
+  if(q){
+    const hits=[];
+    db.locs.forEach(l=>{
+      const inLoc=(l.name+' '+(l.note||'')).toLowerCase().includes(q);
+      l.items.forEach(it=>{
+        const inItem=(it.name+' '+(it.note||'')+' '+(it.unit||'')).toLowerCase().includes(q);
+        if(inItem||inLoc)hits.push({l,it});
+      });
+      if(inLoc&&!l.items.length)hits.push({l,it:null});
+    });
+    head.textContent='找到 '+hits.length+' 条';
+    if(!hits.length){
+      el.innerHTML='<div class="empty" style="padding:40px 16px"><span class="big">🔍</span>没找到<br><span style="font-size:12.5px">换个词试试，比如「线」「瓶」</span></div>';
+      return;
+    }
+    el.innerHTML=hits.map(h=>{
+      if(!h.it){
+        return `<div class="itemwrap"><div class="item" onclick="openLoc('${h.l.id}')">
+          <div class="em">${esc(h.l.emoji||'📦')}</div>
+          <div class="tx"><b>${esc(h.l.name)}</b><span>${esc(h.l.note||'这个位置')}</span></div>
+          <div class="cnt">${h.l.items.length}</div>
+        </div></div>`;
+      }
+      return `<div class="itemwrap"><div class="item" onclick="openLoc('${h.l.id}','${h.it.id}')">
+        <div class="em">${esc(itEmoji(h.it))}</div>
+        <div class="tx"><b>${esc(h.it.name)}</b><span>📍 ${esc(h.l.name)}${h.l.note?' · '+esc(h.l.note):''}</span></div>
+        <div class="cnt">${esc(qtyText(h.it))}</div>
+      </div></div>`;
+    }).join('');
+    return;
+  }
+
+  head.textContent=(db.locs.length?db.locs.length+' 个位置':'位置');
+  if(!db.locs.length){
+    el.innerHTML='<div class="empty"><span class="big">📦</span>还没有位置<br><span style="font-size:12.5px">点右上「＋ 位置」加一个<br>比如「阳台衣柜」</span></div>';
+    return;
+  }
+  el.innerHTML=db.locs.map(l=>{
+    const on=l.id===db.cur;
+    return `<div class="itemwrap">
+      <div class="itemact" onclick="event.stopPropagation();delLoc('${l.id}')">删除</div>
+      <div class="item ${on?'on':''}" onclick="openLoc('${l.id}')">
+        <div class="em">${esc(l.emoji||'📦')}</div>
+        <div class="tx"><b>${esc(l.name)}</b><span>${esc(l.note||(l.items.length?l.items.length+' 样东西':'空着'))}</span></div>
+        <div class="cnt">${l.items.length}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+/* ================= 渲染：主区 ================= */
+function renderMain(){
+  if(db.mode==='settings'){renderSettings();return;}
+  renderLoc();
+}
+function itEmoji(it){
+  const n=(it.name||'')+'';
+  if(/线|充电|插/.test(n))return '🔌';
+  if(/灯|泡/.test(n))return '💡';
+  if(/药/.test(n))return '💊';
+  if(/衣|裤|袜|衫/.test(n))return '👕';
+  if(/鞋/.test(n))return '👟';
+  if(/被|毯|枕/.test(n))return '🛏️';
+  if(/书/.test(n))return '📚';
+  if(/工具|螺丝|锤|钳/.test(n))return '🧰';
+  if(/锅|碗|盘|刀/.test(n))return '🍳';
+  if(/纸|巾/.test(n))return '🧻';
+  return '🧺';
+}
+function qtyText(it){
+  const q=(it.qty==null||it.qty==='')?1:it.qty;
+  return (it.unit?q+it.unit:q+' 个');
+}
+function daysAgo(t){
+  if(!t)return '';
+  const d=Math.floor((Date.now()-t)/86400000);
+  if(d<=0)return '今天放进';
+  if(d<30)return d+' 天前放进';
+  const m=Math.floor(d/30);
+  if(m<12)return m+' 个月前放进';
+  return Math.floor(m/12)+' 年前放进';
+}
+
+function renderLoc(){
+  const l=curLoc(), el=$('paneMain');
+  if(!l){
+    el.innerHTML='<div class="empty"><span class="big">📦</span>左边选一个位置<br><span style="font-size:12.5px">或者点右上「＋ 位置」，先建「阳台衣柜」这种</span></div>';
+    return;
+  }
+  const items=l.items;
+  const body=items.length?items.map(it=>`<div class="thing" id="th_${it.id}" onclick="openItemModal('${l.id}','${it.id}')">
+      <div class="nm"><b>${esc(itEmoji(it))} ${esc(it.name)}</b>
+        <span>${it.note?esc(it.note)+' · ':''}${daysAgo(it.addedAt)}</span></div>
+      <div class="qty" onclick="event.stopPropagation()">
+        <button onclick="bumpQty('${l.id}','${it.id}',-1)">−</button>
+        <i>${esc(qtyText(it))}</i>
+        <button onclick="bumpQty('${l.id}','${it.id}',1)">＋</button>
+      </div>
+    </div>`).join(''):'<div class="empty" style="padding:26px 10px"><span class="big">🧺</span>这个位置还空着<br><span style="font-size:12.5px">点上面「＋ 加东西」</span></div>';
+
+  el.innerHTML=`<div class="detail">
+    <button class="back-btn" onclick="closeDetailOnPhone()">‹ 全部位置</button>
+    <div class="dhead">
+      <div style="flex:1;min-width:0">
+        <h1>${esc(l.emoji||'📦')} ${esc(l.name)}</h1>
+        <div class="sub">${esc(l.note||'没写细位置')} · ${items.length} 样东西</div>
+      </div>
+      <div class="dtools">
+        <button class="btn ghost" onclick="openLocModal('${l.id}')">编辑</button>
+      </div>
+    </div>
+    <div class="sect">
+      <h2>这里放着 <em>${items.length} 样</em></h2>
+      ${body}
+      <div style="padding:10px 0 8px">
+        <button class="btn primary" style="width:100%;padding:12px" onclick="openItemModal('${l.id}')">＋ 加东西到这个位置</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+/* ================= 位置操作 ================= */
+function openLoc(id,flashItemId){
+  db.cur=id; db.mode='list'; saveDB();
+  document.body.classList.add('mode-detail');
+  renderList(); renderMain();
+  if(flashItemId){
+    setTimeout(()=>{
+      const el=document.getElementById('th_'+flashItemId);
+      if(el){ el.scrollIntoView({block:'center'}); el.classList.add('flash'); setTimeout(()=>el.classList.remove('flash'),1800); }
+    },60);
+  }
+}
+function closeDetailOnPhone(){
+  document.body.classList.remove('mode-detail');
+  renderList();
+}
+let editingLocId=null;
+const EMOJIS=['📦','🧳','👕','👟','🧰','🍳','🧴','🛏️','🎒','🧸','📚','💊','🗄️','🧺','🪣','🧻'];
+function openLocModal(id){
+  editingLocId=id||null;
+  const l=id?db.locs.find(x=>x.id===id):null;
+  $('locTitle').textContent=l?'编辑位置':'新建位置';
+  $('locName').value=l?l.name:'';
+  $('locEmoji').value=l?(l.emoji||''):'';
+  $('locNote').value=l?(l.note||''):'';
+  $('emoPick').innerHTML=EMOJIS.map(e=>`<button class="${l&&l.emoji===e?'on':''}" onclick="pickEmoji('${e}')">${e}</button>`).join('');
+  $('locModal').classList.add('show');
+  setTimeout(()=>$('locName').focus(),120);
+}
+function pickEmoji(e){
+  $('locEmoji').value=e;
+  document.querySelectorAll('#emoPick button').forEach(b=>b.classList.toggle('on',b.textContent===e));
+}
+function saveLoc(){
+  const name=$('locName').value.trim();
+  if(!name)return toast('位置名称写一下');
+  const emoji=$('locEmoji').value.trim()||'📦';
+  const note=$('locNote').value.trim();
+  if(editingLocId){
+    const l=db.locs.find(x=>x.id===editingLocId);
+    if(l){l.name=name;l.emoji=emoji;l.note=note;}
+  }else{
+    const l={id:uid(),name,emoji,note,items:[],createdAt:Date.now()};
+    db.locs.unshift(l);
+    db.cur=l.id;
+  }
+  saveDB(); closeModal('locModal'); renderAll(); toast('存好了');
+}
+function delLoc(id){
+  const l=db.locs.find(x=>x.id===id); if(!l)return;
+  const msg=l.items.length?`「${l.name}」里还有 ${l.items.length} 样东西，一起删掉？`:`删掉「${l.name}」？`;
+  if(!confirm(msg))return;
+  db.locs=db.locs.filter(x=>x.id!==id);
+  if(db.cur===id)db.cur=db.locs[0]?db.locs[0].id:null;
+  saveDB(); renderAll(); toast('删掉了');
+}
+
+/* ================= 物品操作 ================= */
+let editingItemLoc=null, editingItemId=null;
+function openItemModal(locId,itemId){
+  const l=db.locs.find(x=>x.id===locId); if(!l)return;
+  editingItemLoc=locId; editingItemId=itemId||null;
+  const it=itemId?l.items.find(x=>x.id===itemId):null;
+  $('itemTitle').textContent=it?'编辑东西':'添加东西';
+  $('itemLocHint').textContent='放到：'+l.name+(l.note?' · '+l.note:'');
+  $('itName').value=it?it.name:'';
+  $('itQty').value=it?it.qty:1;
+  $('itUnit').value=it?(it.unit||''):'';
+  $('itNote').value=it?(it.note||''):'';
+  $('itemModal').classList.add('show');
+  setTimeout(()=>$('itName').focus(),120);
+}
+function saveItem(){
+  const l=db.locs.find(x=>x.id===editingItemLoc); if(!l)return;
+  const name=$('itName').value.trim();
+  if(!name)return toast('东西名称写一下');
+  const qty=parseFloat($('itQty').value);
+  const unit=$('itUnit').value.trim();
+  const note=$('itNote').value.trim();
+  if(editingItemId){
+    const it=l.items.find(x=>x.id===editingItemId);
+    if(it){it.name=name;it.qty=isNaN(qty)?1:qty;it.unit=unit;it.note=note;}
+  }else{
+    l.items.unshift({id:uid(),name,qty:isNaN(qty)?1:qty,unit,note,addedAt:Date.now()});
+  }
+  saveDB(); closeModal('itemModal'); renderAll(); toast('记上了');
+}
+function bumpQty(locId,itemId,d){
+  const l=db.locs.find(x=>x.id===locId); if(!l)return;
+  const it=l.items.find(x=>x.id===itemId); if(!it)return;
+  it.qty=Math.max(0,(Number(it.qty)||0)+d);
+  saveDB(); renderLoc(); renderList();
+}
+
+/* ================= 设置 ================= */
+async function renderSettings(){
+  const el=$('paneMain');
+  let usage='—',quota='—';
+  try{
+    if(navigator.storage&&navigator.storage.estimate){
+      const est=await navigator.storage.estimate();
+      usage=(est.usage/1048576).toFixed(1)+' MB';
+      quota=(est.quota/1073741824).toFixed(1)+' GB';
+    }
+  }catch(e){}
+  const total=db.locs.reduce((a,l)=>a+l.items.length,0);
+  const last=db.lastBackup?new Date(db.lastBackup):null;
+  const days=last?Math.floor((Date.now()-db.lastBackup)/86400000):null;
+  el.innerHTML=`<div class="set">
+    <h1>⚙️ 设置</h1>
+    <p class="hint">数据只存在这台设备上，别人打开这个网址看到的是空的。</p>
+
+    <div class="set-row"><div class="k"><b>导出备份</b><span>生成一个 .json 文件，含所有位置和东西${last?`；上次：${last.toLocaleDateString('zh-CN')}`:'；还没备份过'}${days!=null&&days>=7?`（已 ${days} 天）`:''}</span></div>
+      <button class="btn primary" onclick="exportBackup()">导出</button></div>
+
+    <div class="set-row"><div class="k"><b>导入备份</b><span>选一个之前导出的 .json，把登记恢复回来</span></div>
+      <button class="btn ghost" onclick="pickImport()">导入</button></div>
+
+    <div class="set-row"><div class="k"><b>存储占用</b><span>已用 ${usage} / 可用约 ${quota}</span></div></div>
+
+    <div class="set-row"><div class="k"><b>登记情况</b><span>${db.locs.length} 个位置 · ${total} 样东西</span></div></div>
+
+    <div class="set-row"><div class="k"><b>刷新页面</b><span>功能有更新时，点一下就到最新页面</span></div>
+      <button class="btn ghost" onclick="refreshApp()">刷新</button></div>
+
+    <div class="set-row"><div class="k"><b>关于</b><span>放哪了 · 本地存放位置登记　v1.0<br>数据只在本机，不上传。iPad 横屏用着更舒服。</span></div></div>
+  </div>`;
+}
+function exportBackup(){
+  const data={app:'cunfang',version:1,exportedAt:new Date().toISOString(),locs:db.locs};
+  const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='放哪了-备份-'+new Date().toISOString().slice(0,10)+'.json';
+  a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+  db.lastBackup=Date.now(); saveDB(); renderSettings(); toast('备份已导出');
+}
+function pickImport(){
+  const inp=document.createElement('input');
+  inp.type='file'; inp.accept='application/json,.json';
+  inp.onchange=async()=>{
+    const f=inp.files&&inp.files[0]; if(!f)return;
+    try{
+      const txt=await f.text();
+      const d=JSON.parse(txt);
+      let locs=null;
+      if(Array.isArray(d.locs))locs=d.locs;
+      else if(Array.isArray(d))locs=d;
+      if(!locs)throw new Error('格式不对');
+      if(!confirm('导入会覆盖现在的位置和东西，继续？'))return;
+      db.locs=locs.map(l=>({id:l.id||uid(),name:l.name||'没写名字',emoji:l.emoji||'📦',note:l.note||'',items:(l.items||[]).map(it=>({id:it.id||uid(),name:it.name||'东西',qty:it.qty==null?1:it.qty,unit:it.unit||'',note:it.note||'',addedAt:it.addedAt||Date.now()}))}));
+      db.cur=db.locs[0]?db.locs[0].id:null;
+      saveDB(); renderAll(); toast('导入完成');
+    }catch(e){toast('这个文件读不了，看看是不是备份文件');}
+  };
+  inp.click();
+}
+
+/* ================= 模式切换 ================= */
+function setMode(m){
+  db.mode=m; saveDB();
+  document.querySelectorAll('[data-bn]').forEach(b=>b.classList.toggle('on',b.dataset.bn===m));
+  document.body.classList.toggle('mode-settings',m==='settings');
+  if(m!=='list')document.body.classList.remove('mode-detail');
+  renderAll();
+}
+function renderAll(){ renderList(); renderMain(); }
+
+/* ================= 刷新（统一做法：一次重载） ================= */
+function refreshApp(){
+  try{ db.mode='list'; saveDB(); }catch(e){}
+  sessionStorage.setItem('cunfang-refreshing','1');
+  const url=location.pathname+'?t='+Date.now();
+  location.href=url;
+}
+
+/* ================= 左滑删除 ================= */
+let swp={el:null,startX:0,startY:0,dx:0,axis:null,base:0};
+let swpBlock=0;
+const SW_TH=-30;
+function rowWrap(el){return el&&el.parentElement&&el.parentElement.classList.contains('itemwrap')?el.parentElement:null}
+function initSwipe(){
+  const list=$('listBody');
+  list.addEventListener('pointerdown',e=>{
+    if(e.target.closest('.itemact'))return;
+    const it=e.target.closest('.item'); if(!it)return;
+    swp.el=it;swp.startX=e.clientX;swp.startY=e.clientY;swp.dx=0;swp.axis=null;
+    swp.base=it.dataset.open==='1'?-1:0;
+    try{it.setPointerCapture(e.pointerId)}catch(_){}
+  });
+  list.addEventListener('pointermove',e=>{
+    if(!swp.el)return;
+    const dx=e.clientX-swp.startX, dy=e.clientY-swp.startY;
+    if(!swp.axis){
+      if(Math.abs(dx)<7&&Math.abs(dy)<7)return;
+      swp.axis=Math.abs(dx)>Math.abs(dy)?'x':'y';
+      if(swp.axis==='y'){swp.el=null;return;}
+    }
+    swp.dx=dx;
+    const w=rowWrap(swp.el);
+    if(w)w.classList.toggle('open',(swp.base+dx)<SW_TH);
+  });
+  const end=()=>{
+    if(!swp.el)return;
+    const it=swp.el;swp.el=null;
+    if(Math.abs(swp.dx)>7)swpBlock=Date.now();
+    const open=(swp.base+swp.dx)<SW_TH;
+    const w=rowWrap(it);
+    it.dataset.open=open?'1':'';
+    if(w)w.classList.toggle('open',open);
+    if(open){
+      list.querySelectorAll('.itemwrap.open').forEach(x=>{
+        if(x!==w){x.classList.remove('open');const t=x.querySelector('.item');if(t)t.dataset.open='';}
+      });
+    }
+  };
+  list.addEventListener('pointerup',end);
+  list.addEventListener('pointercancel',end);
+  list.addEventListener('click',e=>{
+    if(Date.now()-swpBlock<350){e.stopPropagation();e.preventDefault();}
+  },true);
+}
+
+/* ================= 启动 ================= */
+setMode('list');
+$('searchInput').value=db.q||'';
+renderAll();
+initSwipe();
+if(!db.cur&&db.locs[0])db.cur=db.locs[0].id;
+
+/* Service Worker */
+if('serviceWorker' in navigator){
+  window.addEventListener('load',()=>{
+    navigator.serviceWorker.register('sw.js').catch(()=>{});
+  });
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{
+    if(sessionStorage.getItem('cunfang-refreshing'))return;
+  });
+}
+</script>
+</body>
+</html>
