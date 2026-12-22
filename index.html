@@ -5,11 +5,11 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="放哪了">
+<meta name="apple-mobile-web-app-title" content="物品存放位置">
 <meta name="theme-color" content="#fdf8f5">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<title>放哪了 · 家里东西存放位置</title>
+<title>物品存放位置</title>
 <style>
 :root{
   --bg:#fdf8f5; --bg2:#f7efe9; --card:#ffffff; --text:#2b2320; --sub:#8a7a70;
@@ -32,7 +32,7 @@ input,select,textarea{-webkit-appearance:none;appearance:none}
 .topbar{display:flex;align-items:center;gap:10px;padding:max(env(safe-area-inset-top),28px) 16px 10px;
   background:var(--bg);position:relative;z-index:8;flex:none}
 .logo{width:34px;height:34px;border-radius:11px;background:linear-gradient(140deg,#ffe2d1,#ffd0b8);display:grid;place-items:center;font-size:17px;flex:none}
-.topbar h1{margin:0;font-size:19px;font-weight:800;letter-spacing:.3px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topbar h1{margin:0;font-size:17.5px;font-weight:800;letter-spacing:.3px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .btn{border-radius:12px;padding:8px 13px;font-weight:700;font-size:13.5px;background:var(--bg2);border:1px solid var(--line);white-space:nowrap}
 .btn:active{transform:scale(.97)}
 .btn.primary{background:linear-gradient(140deg,var(--red),var(--red2));color:#fff;border:0;box-shadow:0 4px 12px rgba(226,80,58,.25)}
@@ -163,7 +163,7 @@ textarea.field{resize:vertical;min-height:64px;line-height:1.6}
 
 <header class="topbar">
   <div class="logo">📦</div>
-  <h1>放哪了</h1>
+  <h1>物品存放位置</h1>
   <button class="btn primary" onclick="openLocModal()">＋ 位置</button>
 </header>
 
@@ -690,7 +690,7 @@ async function renderSettings(){
     <div class="set-row"><div class="k"><b>刷新页面</b><span>功能有更新时，点一下就到最新页面</span></div>
       <button class="btn ghost" onclick="refreshApp()">刷新</button></div>
 
-    <div class="set-row"><div class="k"><b>关于</b><span>放哪了 · 本地存放位置登记　v1.1<br>数据只在本机，不上传。iPad 横屏用着更舒服。</span></div></div>
+    <div class="set-row"><div class="k"><b>关于</b><span>物品存放位置 · 本地登记本　v1.2<br>数据只在本机，不上传。iPad 横屏用着更舒服。</span></div></div>
   </div>`;
 }
 function blobToDataURL(b){
@@ -716,7 +716,7 @@ async function exportBackup(){
   const blob=new Blob([JSON.stringify(data)],{type:'application/json'});
   const a=document.createElement('a');
   a.href=URL.createObjectURL(blob);
-  a.download='放哪了-备份-'+new Date().toISOString().slice(0,10)+'.json';
+  a.download='物品存放位置-备份-'+new Date().toISOString().slice(0,10)+'.json';
   a.click();
   setTimeout(()=>URL.revokeObjectURL(a.href),6000);
   db.lastBackup=Date.now(); saveDB(); renderSettings(); toast('备份已导出（含照片）');
