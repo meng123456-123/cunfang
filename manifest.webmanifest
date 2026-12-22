@@ -1,6 +1,6 @@
 {
   "name": "物品存放位置",
-  "short_name": "物品位置",
+  "short_name": "找东西",
   "description": "家里东西放在哪个位置的本地登记本",
   "lang": "zh-CN",
   "start_url": "./",
