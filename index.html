@@ -38,9 +38,12 @@ input,select,textarea{-webkit-appearance:none;appearance:none}
 .btn:active{transform:scale(.97)}
 .btn.primary{background:linear-gradient(140deg,var(--red),var(--red2));color:#fff;border:0;box-shadow:0 4px 12px rgba(226,80,58,.25)}
 .btn.ghost{background:none;border:1px solid var(--line)}
-.setbtn{display:none;padding:8px 10px;font-size:15px;line-height:1}
-.setbtn.on{background:#ffe2d1;border-color:var(--red2)}
-@media (min-width:761px){.setbtn{display:inline-flex;align-items:center}}
+.setbtn{display:none;width:34px;height:34px;padding:0;border:0;background:none;color:var(--sub);
+  border-radius:50%;place-items:center;flex:none;-webkit-tap-highlight-color:transparent}
+.setbtn svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.setbtn:active{background:var(--bg2)}
+.setbtn.on{color:var(--red);background:#ffe9de}
+@media (min-width:761px){.setbtn{display:grid}}
 .btn.tiny{padding:5px 9px;font-size:12px;border-radius:9px}
 .btn.danger{color:var(--red);border-color:rgba(226,80,58,.3)}
 
@@ -177,8 +180,10 @@ textarea.field{resize:vertical;min-height:64px;line-height:1.6}
 <header class="topbar">
   <div class="logo">📦</div>
   <h1>东西在哪儿</h1>
-  <button class="btn ghost setbtn" id="setBtn" title="设置" onclick="toggleSettings()">⚙️</button>
   <button class="btn primary" onclick="openLocModal()">＋ 位置</button>
+  <button class="setbtn" id="setBtn" title="设置" aria-label="设置" onclick="toggleSettings()">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+  </button>
 </header>
 
 <div class="app">
