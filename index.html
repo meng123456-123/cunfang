@@ -98,6 +98,7 @@ input,select,textarea{-webkit-appearance:none;appearance:none}
 .ph.sm{width:38px;height:38px;border-radius:11px;font-size:17px}
 .phr{display:flex;gap:12px;align-items:center;margin-top:6px}
 .phprev{width:88px;height:88px;border-radius:14px;background:var(--bg2) center/cover no-repeat;display:grid;place-items:center;font-size:26px;color:var(--sub);flex:none;overflow:hidden}
+.phprev svg{width:27px;height:27px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;color:#c4b3a6}
 .phopt{display:flex;flex-direction:column;gap:7px}
 #photoModal .big{max-width:92vw;max-height:76vh;border-radius:16px;box-shadow:0 18px 60px rgba(0,0,0,.5)}
 #photoModal .cap{color:#fff;font-size:13px;margin-top:12px;opacity:.9}
@@ -233,15 +234,15 @@ setMode('list');closeDetailOnPhone()"><i>📦</i>清单</button>
     <input class="field" id="itNote" placeholder="型号、颜色、保质期…">
     <label class="lb">照片（选填，存进 App 里，删相册也不影响）</label>
     <div class="phr">
-      <div class="phprev" id="phPrev">📷</div>
+      <div class="phprev" id="phPrev"><svg viewBox="0 0 24 24"><path d="M4 8.5h2.2l1.3-2h9l1.3 2H20a1.6 1.6 0 0 1 1.6 1.6v8.3A1.6 1.6 0 0 1 20 20H4a1.6 1.6 0 0 1-1.6-1.6V10.1A1.6 1.6 0 0 1 4 8.5z"/><circle cx="12" cy="14" r="3.4"/></svg></div>
       <div class="phopt">
         <button class="btn tiny" onclick="pickPhoto()">拍照 / 从相册选</button>
         <button class="btn tiny danger" id="phDelBtn" onclick="clearPhoto()" style="display:none">去掉照片</button>
       </div>
     </div>
     <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap">
-      <button class="btn ghost" onclick="moveFromEdit()">↔ 挪到别的柜</button>
-      <button class="btn danger" onclick="deleteFromEdit()">🗑 删掉这样东西</button>
+      <button class="btn ghost" onclick="moveFromEdit()">挪到别的柜</button>
+      <button class="btn danger" onclick="deleteFromEdit()">删掉此物品</button>
     </div>
     <div class="actions">
       <button class="btn ghost" onclick="closeModal('itemModal')">取消</button>
@@ -489,6 +490,7 @@ function compressImg(file,maxSide,quality){
     img.src=url;
   });
 }
+const PH_ICON='<svg viewBox="0 0 24 24"><path d="M4 8.5h2.2l1.3-2h9l1.3 2H20a1.6 1.6 0 0 1 1.6 1.6v8.3A1.6 1.6 0 0 1 20 20H4a1.6 1.6 0 0 1-1.6-1.6V10.1A1.6 1.6 0 0 1 4 8.5z"/><circle cx="12" cy="14" r="3.4"/></svg>';
 function photoBox(it,size){
   const cls='ph'+(size?' '+size:'')+(it.hasImg?' has':'');
   return `<div class="${cls}" data-ph="${it.hasImg?it.id:''}" onclick="event.stopPropagation();viewPhoto('${it.id}')"><span>${esc(itEmoji(it))}</span></div>`;
@@ -539,7 +541,7 @@ let pendingPhoto=null, pendingPhotoClear=false;
 async function openItemModalPhoto(it){
   pendingPhoto=null; pendingPhotoClear=false;
   $('phPrev').style.backgroundImage='';
-  $('phPrev').textContent='📷';
+  $('phPrev').innerHTML=PH_ICON;
   $('phDelBtn').style.display='none';
   if(it&&it.hasImg){
     const blob=await idbGet(it.id);
@@ -574,7 +576,7 @@ function pickPhoto(){
 function clearPhoto(){
   pendingPhoto=null; pendingPhotoClear=true;
   $('phPrev').style.backgroundImage='';
-  $('phPrev').textContent='📷';
+  $('phPrev').innerHTML=PH_ICON;
   $('phDelBtn').style.display='none';
 }
 
