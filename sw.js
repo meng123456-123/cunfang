@@ -1,4 +1,4 @@
-const CACHE = 'cunfang-v20';
+const CACHE = 'cunfang-v21';
 const ASSETS = ['./','./index.html','./manifest.webmanifest','./apple-touch-icon.png','./assets/icon-192.png','./assets/icon-512.png'];
 
 self.addEventListener('install', e=>{
@@ -17,11 +17,16 @@ self.addEventListener('fetch', e=>{
   if(req.method!=='GET')return;
   const url=new URL(req.url);
   if(url.origin!==location.origin)return;
-  // 页面导航：网络优先，失败回落缓存
+  // 页面导航：网络优先，但只在成功(2xx)时更新缓存；404/500 或断网一律回落本地壳
   if(req.mode==='navigate'){
     e.respondWith(
-      fetch(req).then(r=>{ const cp=r.clone(); caches.open(CACHE).then(c=>c.put('./index.html',cp)); return r; })
-        .catch(()=>caches.match('./index.html').then(r=>r||caches.match('./')))
+      fetch(req).then(r=>{
+        if(r && r.ok){
+          const cp=r.clone(); caches.open(CACHE).then(c=>c.put('./index.html',cp)).catch(()=>{});
+          return r;
+        }
+        return caches.match('./index.html').then(c=>c || r);
+      }).catch(()=>caches.match('./index.html').then(r=>r||caches.match('./')))
     );
     return;
   }
