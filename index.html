@@ -37,6 +37,9 @@ input,select,textarea{-webkit-appearance:none;appearance:none}
 .btn:active{transform:scale(.97)}
 .btn.primary{background:linear-gradient(140deg,var(--red),var(--red2));color:#fff;border:0;box-shadow:0 4px 12px rgba(226,80,58,.25)}
 .btn.ghost{background:none;border:1px solid var(--line)}
+.setbtn{display:none;padding:8px 10px;font-size:15px;line-height:1}
+.setbtn.on{background:#ffe2d1;border-color:var(--red2)}
+@media (min-width:761px){.setbtn{display:inline-flex;align-items:center}}
 .btn.tiny{padding:5px 9px;font-size:12px;border-radius:9px}
 .btn.danger{color:var(--red);border-color:rgba(226,80,58,.3)}
 
@@ -173,6 +176,7 @@ textarea.field{resize:vertical;min-height:64px;line-height:1.6}
 <header class="topbar">
   <div class="logo">📦</div>
   <h1>东西在哪儿</h1>
+  <button class="btn ghost setbtn" id="setBtn" title="设置" onclick="toggleSettings()">⚙️</button>
   <button class="btn primary" onclick="openLocModal()">＋ 位置</button>
 </header>
 
@@ -574,6 +578,8 @@ function clearPhoto(){
 function openLoc(id,flashItemId){
   db.cur=id; db.mode='list'; saveDB();
   document.body.classList.add('mode-detail');
+  document.body.classList.remove('mode-settings');
+  const _sb=$('setBtn'); if(_sb)_sb.classList.remove('on');
   renderList(); renderMain();
   if(flashItemId){
     setTimeout(()=>{
@@ -856,7 +862,14 @@ function setMode(m){
   if(m!=='list')document.body.classList.remove('mode-detail');
   renderAll();
 }
-function renderAll(){ renderList(); renderMain(); paintPhotos(); }
+function renderAll(){
+  const sb=$('setBtn'); if(sb)sb.classList.toggle('on',db.mode==='settings');
+  renderList(); renderMain(); paintPhotos();
+}
+function toggleSettings(){
+  if(db.mode==='settings'){ setMode('list'); const l=curLoc()||db.locs[0]; if(l) openLoc(l.id); }
+  else setMode('settings');
+}
 
 /* ================= 刷新（统一做法：一次重载） ================= */
 function refreshApp(){
