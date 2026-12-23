@@ -476,7 +476,7 @@ function renderLoc(){
         <i>${esc(qtyText(it))}</i>
         <button onclick="bumpQty('${l.id}','${it.id}',1)">＋</button>
       </div>
-    </div>`).join(''):'<div class="empty" style="padding:26px 10px"><span class="big"><svg class="ic" viewBox="0 0 24 24">'+IC.basket+'</svg></span>这个位置还空着<br><span style="font-size:12.5px">点上面「＋ 加东西」</span></div>';
+    </div>`).join(''):'<div class="empty" style="padding:26px 10px"><span class="big"><svg class="ic" viewBox="0 0 24 24">'+IC.basket+'</svg></span>这个位置还空着<br><span style="font-size:12.5px">点右上「＋ 加东西」</span></div>';
 
   el.innerHTML=`<div class="detail">
     <button class="back-btn" onclick="closeDetailOnPhone()">‹ 全部位置</button>
@@ -486,15 +486,13 @@ function renderLoc(){
         <div class="sub">${esc(l.note||'没写细位置')} · ${items.length} 样东西</div>
       </div>
       <div class="dtools">
+        <button class="btn primary" onclick="openItemModal('${l.id}')">＋ 加东西</button>
         <button class="btn ghost" onclick="openLocModal('${l.id}')">编辑</button>
       </div>
     </div>
     <div class="sect">
       <h2>这里放着 <em>${items.length} 样</em></h2>
       ${body}
-      <div style="padding:10px 0 8px">
-        <button class="btn primary" style="width:100%;padding:12px" onclick="openItemModal('${l.id}')">＋ 加东西到这个位置</button>
-      </div>
     </div>
   </div>`;
   paintPhotos();
