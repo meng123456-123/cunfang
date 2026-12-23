@@ -227,10 +227,8 @@ setMode('list');closeDetailOnPhone()"><i>📦</i>清单</button>
     <p class="hint" id="itemLocHint"></p>
     <label class="lb">东西名称</label>
     <input class="field" id="itName" placeholder="例：充电线 / 备用灯泡 / 冬被">
-    <div class="grid2">
-      <div><label class="lb">数量</label><input class="field" id="itQty" type="number" inputmode="decimal" value="1"></div>
-      <div><label class="lb">单位</label><input class="field" id="itUnit" placeholder="个 / 瓶 / 盒 / 条"></div>
-    </div>
+    <label class="lb">数量</label>
+    <input class="field" id="itQty" type="number" inputmode="decimal" value="1" placeholder="1">
     <label class="lb">备注（选填）</label>
     <input class="field" id="itNote" placeholder="型号、颜色、保质期…">
     <label class="lb">照片（选填，存进 App 里，删相册也不影响）</label>
@@ -377,7 +375,7 @@ function itEmoji(it){
 }
 function qtyText(it){
   const q=(it.qty==null||it.qty==='')?1:it.qty;
-  return (it.unit?q+it.unit:q+' 个');
+  return String(q);
 }
 function daysAgo(t){
   if(!t)return '';
@@ -719,7 +717,6 @@ function openItemModal(locId,itemId){
   $('itemLocHint').textContent='放到：'+l.name+(l.note?' · '+l.note:'')+'（放错了可以点下面「挪到别的柜」）';
   $('itName').value=it?it.name:'';
   $('itQty').value=it?it.qty:1;
-  $('itUnit').value=it?(it.unit||''):'';
   $('itNote').value=it?(it.note||''):'';
   openItemModalPhoto(it);
   $('itemModal').classList.add('show');
@@ -730,14 +727,13 @@ function saveItem(){
   const name=$('itName').value.trim();
   if(!name)return toast('东西名称写一下');
   const qty=parseFloat($('itQty').value);
-  const unit=$('itUnit').value.trim();
   const note=$('itNote').value.trim();
   let target=null;
   if(editingItemId){
     const it=l.items.find(x=>x.id===editingItemId);
-    if(it){it.name=name;it.qty=isNaN(qty)?1:qty;it.unit=unit;it.note=note;target=it;}
+    if(it){it.name=name;it.qty=isNaN(qty)?1:qty;it.note=note;target=it;}
   }else{
-    target={id:uid(),name,qty:isNaN(qty)?1:qty,unit,note,addedAt:Date.now(),hasImg:false};
+    target={id:uid(),name,qty:isNaN(qty)?1:qty,note,addedAt:Date.now(),hasImg:false};
     l.items.unshift(target);
   }
   saveDB(); closeModal('itemModal'); renderAll(); toast('记上了');
