@@ -132,6 +132,12 @@ input,select,textarea{-webkit-appearance:none;appearance:none}
 
 /* 底部导航 */
 .bottomnav{display:none}
+.listfoot{display:none}
+@media (min-width:761px){
+  .listfoot{display:flex;align-items:center;gap:6px;padding:10px 12px;border-top:1px solid var(--line);background:var(--card);flex:none}
+  .listfoot .btn.primary{flex:1;padding:10px 12px;font-size:14px}
+  .listfoot .setbtn{display:grid}
+}
 @media (display-mode:standalone){
   .topbar{padding-top:max(env(safe-area-inset-top),28px);background:var(--card)}
 }
@@ -183,6 +189,9 @@ textarea.field{resize:vertical;min-height:64px;line-height:1.6}
   .bottomnav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10.5px;color:var(--sub);padding:4px 0}
   .bottomnav button i{font-style:normal;font-size:20px;display:grid;place-items:center}
   .bottomnav button.on{color:var(--red)}
+  .bottomnav button.bn-add{color:var(--red);font-weight:700}
+  .bottomnav button.bn-add i{width:29px;height:29px;border-radius:50%;background:linear-gradient(140deg,var(--red),var(--red2));box-shadow:0 3px 10px rgba(226,80,58,.28);margin:-1px 0 1px}
+  .bottomnav button.bn-add i .ic{width:16px;height:16px;color:#fff;stroke-width:2.4}
   .app{height:calc(100% - 50px - env(safe-area-inset-top) - 56px - env(safe-area-inset-bottom))}
   .detail{padding:12px 14px 30px}
   .back-btn{display:flex}
@@ -196,10 +205,6 @@ textarea.field{resize:vertical;min-height:64px;line-height:1.6}
 <header class="topbar">
   <div class="logo"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3 21 7.5v9L12 21 3 16.5v-9z"/><path d="M3 7.5 12 12l9-4.5"/><path d="M12 12v9"/></svg></div>
   <h1>东西在哪儿</h1>
-  <button class="btn primary" onclick="openLocModal()">＋ 位置</button>
-  <button class="setbtn" id="setBtn" title="设置" aria-label="设置" onclick="toggleSettings()">
-    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
-  </button>
 </header>
 
 <div class="app">
@@ -207,6 +212,12 @@ textarea.field{resize:vertical;min-height:64px;line-height:1.6}
     <div class="search"><span><svg class="ic" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.6"/><path d="M16 16l4.2 4.2"/></svg></span><input id="searchInput" placeholder="搜东西，或搜位置" oninput="renderList()"></div>
     <div class="list-head" id="listHead"></div>
     <div class="list-body" id="listBody"></div>
+    <div class="listfoot">
+      <button class="btn primary" onclick="openLocModal()">＋ 位置</button>
+    <button class="setbtn" id="setBtn" title="设置" aria-label="设置" onclick="toggleSettings()">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+    </button>
+    </div>
   </aside>
   <main class="pane pane-main" id="paneMain"></main>
 </div>
@@ -214,6 +225,7 @@ textarea.field{resize:vertical;min-height:64px;line-height:1.6}
 <nav class="bottomnav">
   <button data-bn="list" class="on" onclick="if($('refreshMask'))$('refreshMask').classList.remove('show');
 setMode('list');closeDetailOnPhone()"><i><svg class="ic" viewBox="0 0 24 24"><path d="M8.2 6.6h12M8.2 12h12M8.2 17.4h12"/><circle cx="4.3" cy="6.6" r="1.1"/><circle cx="4.3" cy="12" r="1.1"/><circle cx="4.3" cy="17.4" r="1.1"/></svg></i>清单</button>
+  <button class="bn-add" onclick="openLocModal()"><i><svg class="ic" viewBox="0 0 24 24"><path d="M12 5.6v12.8M5.6 12h12.8"/></svg></i>位置</button>
   <button data-bn="settings" onclick="setMode('settings')"><i><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></i>设置</button>
 </nav>
 
