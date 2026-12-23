@@ -133,6 +133,11 @@ input,select,textarea{-webkit-appearance:none;appearance:none}
 /* 底部导航 */
 .bottomnav{display:none}
 .listfoot{display:none}
+.bktip{display:none;align-items:center;gap:8px;margin:0 12px 6px;padding:8px 11px;background:#fff6ea;border:1px solid #f7e0c9;border-radius:12px;font-size:12px;color:#a5642c;line-height:1.4}
+.bktip.show{display:flex}
+.bktip .ic{flex:none;color:#c9843b}
+.bktip .go{margin-left:auto;flex:none;background:none;border:0;padding:2px 2px;color:var(--red);font-size:12px;font-weight:800}
+.bktip .x{flex:none;background:none;border:0;padding:0 1px;color:#c9a98f;font-size:15px;line-height:1}
 @media (min-width:761px){
   .listfoot{display:flex;align-items:center;gap:6px;padding:10px 12px;border-top:1px solid var(--line);background:var(--card);flex:none}
   .listfoot .btn.primary{flex:1;padding:10px 12px;font-size:14px}
@@ -210,6 +215,7 @@ textarea.field{resize:vertical;min-height:64px;line-height:1.6}
 <div class="app">
   <aside class="pane pane-list">
     <div class="search"><span><svg class="ic" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.6"/><path d="M16 16l4.2 4.2"/></svg></span><input id="searchInput" placeholder="搜东西，或搜位置" oninput="renderList()"></div>
+    <div class="bktip" id="bkTip"></div>
     <div class="list-head" id="listHead"></div>
     <div class="list-body" id="listBody"></div>
     <div class="listfoot">
@@ -383,7 +389,23 @@ function closeModal(id){$(id).classList.remove('show')}
 function curLoc(){return db.locs.find(l=>l.id===db.cur)||null}
 
 /* ================= 渲染：位置列表 / 搜索结果 ================= */
+let bkTipMuted=false;
+function renderBackupTip(){
+  const el=$('bkTip'); if(!el)return;
+  const last=db.lastBackup||0;
+  const days=last?Math.floor((Date.now()-last)/86400000):null;
+  const need=!bkTipMuted && (days===null || days>=30);
+  if(!need){el.classList.remove('show'); el.innerHTML=''; return;}
+  el.innerHTML='<svg class="ic" viewBox="0 0 24 24" style="width:15px;height:15px;stroke-width:1.9"><path d="M12 3.8v10.4"/><path d="M7.8 10.2 12 14.4l4.2-4.2"/><path d="M4.6 16.6v2.2a1.6 1.6 0 0 0 1.6 1.6h11.6a1.6 1.6 0 0 0 1.6-1.6v-2.2"/></svg>'
+    +'<span>'+(days===null?'还没备份过，换手机就没了':'已经 '+days+' 天没备份了')+'</span>'
+    +'<button class="go" onclick="exportBackup()">去备份</button>'
+    +'<button class="x" aria-label="稍后再说" onclick="muteBackupTip()">×</button>';
+  el.classList.add('show');
+}
+function muteBackupTip(){bkTipMuted=true; renderBackupTip();}
+
 function renderList(){
+  renderBackupTip();
   db.q=$('searchInput').value||'';
   const q=db.q.trim().toLowerCase();
   const el=$('listBody');
@@ -913,7 +935,7 @@ async function exportBackup(){
   a.download='物品存放位置-备份-'+new Date().toISOString().slice(0,10)+'.json';
   a.click();
   setTimeout(()=>URL.revokeObjectURL(a.href),6000);
-  db.lastBackup=Date.now(); saveDB(); renderSettings(); toast('备份已导出（含照片）');
+  db.lastBackup=Date.now(); saveDB(); renderSettings(); renderBackupTip(); toast('备份已导出（含照片）');
 }
 function pickImport(){
   const inp=document.createElement('input');
