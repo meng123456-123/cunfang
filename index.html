@@ -112,6 +112,10 @@ input,select,textarea{-webkit-appearance:none;appearance:none}
 @media (display-mode:standalone){
   .topbar{padding-top:max(env(safe-area-inset-top),28px);background:var(--card)}
 }
+/* iPad 主屏（宽屏）：状态栏那层更厚，留 30；手机保持 28 */
+@media (display-mode:standalone) and (min-width:761px){
+  .topbar{padding-top:max(env(safe-area-inset-top),30px)}
+}
 @media (min-width:761px){
   .bottomnav{display:none}
 }
