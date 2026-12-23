@@ -221,9 +221,25 @@ textarea.field{resize:vertical;min-height:64px;line-height:1.6}
         <button class="btn tiny danger" id="phDelBtn" onclick="clearPhoto()" style="display:none">去掉照片</button>
       </div>
     </div>
+    <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap">
+      <button class="btn ghost" onclick="moveFromEdit()">↔ 挪到别的柜</button>
+      <button class="btn danger" onclick="deleteFromEdit()">🗑 删掉这样东西</button>
+    </div>
     <div class="actions">
       <button class="btn ghost" onclick="closeModal('itemModal')">取消</button>
       <button class="btn primary" onclick="saveItem()">保存</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="moveModal">
+  <div class="sheet">
+    <h2>挪到哪个位置</h2>
+    <p class="hint" id="moveHint"></p>
+    <div id="moveList" style="max-height:44vh;overflow-y:auto"></div>
+    <div class="actions">
+      <button class="btn ghost" onclick="closeModal('moveModal')">取消</button>
+      <button class="btn primary" onclick="newLocForMove()">＋ 新建位置</button>
     </div>
   </div>
 </div>
@@ -587,6 +603,17 @@ function saveLoc(){
     const l={id:uid(),name,emoji,note,items:[],createdAt:Date.now()};
     db.locs.unshift(l);
     db.cur=l.id;
+    if(pendingMoveItemId){
+      const mv=pendingMoveItemId; pendingMoveItemId=null;
+      saveDB(); closeModal('locModal');
+      const nm=(findItem(mv)||{}).name||'东西';
+      if(moveItem(mv,l.id)){
+        document.body.classList.add('mode-detail');
+        openLoc(l.id,mv);
+        toast('「'+nm+'」已经挪进「'+name+'」');
+      }
+      return;
+    }
   }
   saveDB(); closeModal('locModal'); renderAll(); toast('存好了');
 }
@@ -600,6 +627,64 @@ function delLoc(id){
   saveDB(); renderAll(); toast('删掉了');
 }
 
+
+/* ================= 挪位置 / 删东西 ================= */
+let movingItemId=null, pendingMoveItemId=null;
+function openMoveModal(itemId){
+  const hit=findItemWithLoc(itemId); if(!hit)return;
+  movingItemId=itemId;
+  $('moveHint').textContent='把「'+hit.it.name+'」从「'+hit.l.name+'」挪到哪？';
+  const others=db.locs.filter(l=>l.id!==hit.l.id);
+  $('moveList').innerHTML=others.length?others.map(l=>`<div class="set-row" style="cursor:pointer" onclick="doMove('${l.id}')">
+      <div class="k"><b>${esc(l.emoji||'📦')} ${esc(l.name)}</b><span>${esc(l.note||'')||(l.items.length+' 样东西')}</span></div>
+      <span style="color:var(--red);font-weight:800;font-size:12.5px;white-space:nowrap">挪到这 ›</span>
+    </div>`).join(''):'<div class="hint" style="padding:14px 0">还没有别的位置，点下面「＋ 新建位置」，建好就直接挪过去。</div>';
+  $('moveModal').classList.add('show');
+}
+function moveItem(itemId,toLocId){
+  const hit=findItemWithLoc(itemId); if(!hit)return false;
+  if(hit.l.id===toLocId)return false;
+  const dst=db.locs.find(x=>x.id===toLocId); if(!dst)return false;
+  hit.l.items=hit.l.items.filter(x=>x.id!==itemId);
+  hit.it.movedAt=Date.now();
+  dst.items.unshift(hit.it);
+  saveDB();
+  return true;
+}
+function doMove(toLocId){
+  const id=movingItemId; if(!id)return;
+  const name=(findItem(id)||{}).name||'东西';
+  const ok=moveItem(id,toLocId);
+  closeModal('moveModal');
+  if(ok){
+    document.body.classList.add('mode-detail');
+    openLoc(toLocId,id);
+    toast('「'+name+'」挪过来了');
+  }
+}
+function moveFromEdit(){
+  if(!editingItemId){ toast('先把东西保存下来，再挪位置'); return; }
+  const id=editingItemId;
+  closeModal('itemModal');
+  openMoveModal(id);
+}
+function newLocForMove(){
+  pendingMoveItemId=movingItemId;
+  closeModal('moveModal');
+  openLocModal();
+  $('locTitle').textContent='新建位置（建好就把东西挪过去）';
+}
+function deleteFromEdit(){
+  if(!editingItemId){ closeModal('itemModal'); return; }
+  const l=db.locs.find(x=>x.id===editingItemLoc);
+  const it=l&&l.items.find(x=>x.id===editingItemId);
+  if(!it)return;
+  if(!confirm('删掉「'+it.name+'」？它的照片也一起删。'))return;
+  l.items=l.items.filter(x=>x.id!==editingItemId);
+  if(it.hasImg)idbDel(it.id);
+  saveDB(); closeModal('itemModal'); document.body.classList.remove('mode-detail'); renderAll(); toast('删掉了');
+}
+
 /* ================= 物品操作 ================= */
 let editingItemLoc=null, editingItemId=null;
 function openItemModal(locId,itemId){
@@ -607,7 +692,7 @@ function openItemModal(locId,itemId){
   editingItemLoc=locId; editingItemId=itemId||null;
   const it=itemId?l.items.find(x=>x.id===itemId):null;
   $('itemTitle').textContent=it?'编辑东西':'添加东西';
-  $('itemLocHint').textContent='放到：'+l.name+(l.note?' · '+l.note:'');
+  $('itemLocHint').textContent='放到：'+l.name+(l.note?' · '+l.note:'')+'（放错了可以点下面「挪到别的柜」）';
   $('itName').value=it?it.name:'';
   $('itQty').value=it?it.qty:1;
   $('itUnit').value=it?(it.unit||''):'';
