@@ -296,6 +296,23 @@ setMode('list');closeDetailOnPhone()"><i><svg class="ic" viewBox="0 0 24 24"><pa
   </div>
 </div>
 
+<div class="modal" id="pcModal">
+  <div class="sheet">
+    <h2>发送到电脑</h2>
+    <p class="hint">同一个 WiFi 下，把这台设备现在记的全部内容（位置、东西、照片）直接推给电脑，不用先生成文件。</p>
+    <label class="lb">电脑地址</label>
+    <input class="field" id="pcAddr" placeholder="例：192.168.1.8:8765"
+           autocapitalize="off" autocorrect="off" spellcheck="false">
+    <label class="lb">配对码（电脑上那 6 个数字）</label>
+    <input class="field" id="pcCode" type="tel" inputmode="numeric" maxlength="6" placeholder="428613">
+    <p class="hint" style="margin-top:10px">这两个只在第一次填，之后点一下「发送」就行。值在电脑上：设置 →「打开同步」。</p>
+    <div class="actions">
+      <button class="btn ghost" onclick="closeModal('pcModal')">取消</button>
+      <button class="btn primary" onclick="pcSend()">发送</button>
+    </div>
+  </div>
+</div>
+
 <div class="modal" id="photoModal" style="background:rgba(10,6,4,.88)" onclick="closePhoto()">
   <div style="display:flex;flex-direction:column;align-items:center">
     <img class="big" id="photoBig" alt="">
@@ -893,8 +910,11 @@ async function renderSettings(){
     <h1>设置</h1>
     <p class="hint">数据只存在这台设备上，别人打开这个网址看到的是空的。</p>
 
+    <div class="set-row"><div class="k"><b>发送到电脑</b><span>同一个 WiFi 下，直接把当前全部记录推到电脑，不用先导出文件</span></div>
+      <button class="btn primary" onclick="openPcSync()">同步</button></div>
+
     <div class="set-row"><div class="k"><b>导出备份</b><span>生成一个 .json 文件，含所有位置和东西${last?`；上次：${last.toLocaleDateString('zh-CN')}`:'；还没备份过'}${days!=null&&days>=7?`（已 ${days} 天）`:''}</span></div>
-      <button class="btn primary" onclick="exportBackup()">导出</button></div>
+      <button class="btn ghost" onclick="exportBackup()">导出</button></div>
 
     <div class="set-row"><div class="k"><b>导入备份</b><span>选一个之前导出的 .json，把登记恢复回来</span></div>
       <button class="btn ghost" onclick="pickImport()">导入</button></div>
@@ -906,7 +926,7 @@ async function renderSettings(){
     <div class="set-row"><div class="k"><b>刷新页面</b><span>功能有更新时，点一下就到最新页面</span></div>
       <button class="btn ghost" onclick="refreshApp()">刷新</button></div>
 
-    <div class="set-row"><div class="k"><b>关于</b><span>物品存放位置 · 本地登记本　v1.2<br>数据只在本机，不上传。iPad 横屏用着更舒服。</span></div></div>
+    <div class="set-row"><div class="k"><b>关于</b><span>物品存放位置 · 本地登记本　v1.3<br>数据只在本机，不上传。iPad 横屏用着更舒服。</span></div></div>
   </div>`;
 }
 function blobToDataURL(b){
@@ -918,6 +938,59 @@ function dataURLToBlob(d){
   for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
   return new Blob([u],{type:mime});
 }
+/* ================= 发送到电脑（同一个 WiFi） ================= */
+function pcAddrNorm(v){
+  return String(v||'').trim().replace(/^https?:\/\//i,'').replace(/\/.*$/,'');
+}
+function openPcSync(){
+  const a=$('pcAddr'), c=$('pcCode');
+  if(a)a.value=db.syncAddr||'';
+  if(c)c.value=db.syncCode||'';
+  $('pcModal').classList.add('show');
+  setTimeout(()=>{ const el=(!a.value?a:c); if(el)el.focus(); },220);
+}
+async function pcBuildJSON(){
+  const photos={};
+  for(const l of db.locs){
+    for(const it of l.items){
+      if(!it.hasImg)continue;
+      try{ const b=await idbGet(it.id); if(b) photos[it.id]=await blobToDataURL(b); }catch(e){}
+    }
+  }
+  return JSON.stringify({app:'cunfang',version:2,exportedAt:new Date().toISOString(),locs:db.locs,photos});
+}
+async function pcSend(){
+  const addr=pcAddrNorm($('pcAddr').value);
+  const code=String($('pcCode').value||'').replace(/\D/g,'');
+  if(!addr){ toast('先填电脑地址，电脑那个同步窗口上写着'); return; }
+  if(code.length<6){ toast('配对码是 6 个数字'); return; }
+  db.syncAddr=addr; db.syncCode=code; saveDB();
+  closeModal('pcModal');
+  toast('正在打包，有照片会慢几秒…',4000);
+  const txt=await pcBuildJSON();
+  const base='http://'+addr;
+  const url=base+'/handoff?k='+encodeURIComponent(code)+'&merge=1';
+  // 先试直接发；有的浏览器允许
+  try{
+    const res=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:txt});
+    const j=await res.json();
+    if(j&&j.ok){
+      db.lastBackup=Date.now(); saveDB(); renderSettings(); renderBackupTip();
+      toast('已发到电脑：'+j.msg,3200);
+      return;
+    }
+    toast('没成功：'+((j&&j.msg)||'电脑那边没认'),3200);
+    return;
+  }catch(e){}
+  // 浏览器禁止网页跨站连接局域网：改成整页提交，这条不受限制
+  toast('正在发送到电脑…',3000);
+  const f=document.createElement('form');
+  f.method='POST'; f.action=url; f.enctype='text/plain'; f.style.display='none';
+  const t=document.createElement('textarea'); t.name='data'; t.value=txt;
+  f.appendChild(t); document.body.appendChild(f);
+  setTimeout(()=>f.submit(),160);
+}
+
 async function exportBackup(){
   toast('正在打包，有照片会慢几秒…',2500);
   const photos={};
