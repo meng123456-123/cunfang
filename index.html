@@ -438,6 +438,23 @@ function snapAuto(s){
   }catch(e){}                                              // 存满了也不影响记录
 }
 setTimeout(function(){ window.__snapReady = true; }, 1200);
+
+/* 手点「现在存一份」：立刻留一份，并把这次算作已经存过，离开时不再重复 */
+function snapSaveNow(){
+  try{
+    var s = JSON.stringify(db);
+    var a = snapAll();
+    if(a.length && a[a.length-1].d === s){
+      window.__snapDirty = false;
+      toast('这一份已经存过了');
+      return;
+    }
+    window.__snapDirty = false;
+    window.__snapReady = true;
+    snapAuto(s);
+    toast('存好了，这是最新一份');
+  }catch(e){ toast('没存上，稍后再试'); }
+}
 /* 只在这次用完、离开页面时留一份；改的过程中不占位 */
 function snapFlush(){
   if(!window.__snapReady || !window.__snapDirty) return;
@@ -1044,6 +1061,7 @@ async function renderSettings(){
 
     <div class="set-row"><div class="k"><b>导入备份</b><span>选一个之前导出的 .json，把登记恢复回来</span></div>
       <button class="btn ghost" onclick="snapPick()">导入</button></div>
+      <div class="set-row"><div class="k"><b>现在存一份</b><span>把此刻的样子立刻存进本地那三份里；存过之后，这次离开就不会再多留一份了</span></div><button class="btn ghost" onclick="snapSaveNow()">存一份</button></div>
 
     <div class="set-row"><div class="k"><b>存储占用</b><span>已用 ${usage} / 可用约 ${quota}</span></div></div>
 
@@ -1052,7 +1070,7 @@ async function renderSettings(){
     <div class="set-row"><div class="k"><b>刷新页面</b><span>功能有更新时，点一下就到最新页面</span></div>
       <button class="btn ghost" onclick="refreshApp()">刷新</button></div>
 
-    <div class="set-row"><div class="k"><b>关于</b><span>物品存放位置 · 本地登记本　v1.7<br>数据只在本机，不上传。iPad 横屏用着更舒服。</span></div></div>
+    <div class="set-row"><div class="k"><b>关于</b><span>物品存放位置 · 本地登记本　v1.8<br>数据只在本机，不上传。iPad 横屏用着更舒服。</span></div></div>
   </div>`;
 }
 function blobToDataURL(b){
