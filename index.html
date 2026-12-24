@@ -427,6 +427,7 @@ function snapAll(){
   catch(e){ return []; }
 }
 function snapAuto(s){
+  if(!window.__snapReady) return;                          // 刚打开时的初始化保存不算改动
   try{
     s = s || JSON.stringify(db);
     var a = snapAll();
@@ -436,6 +437,7 @@ function snapAuto(s){
     localStorage.setItem(SNAP_KEY, JSON.stringify(a));
   }catch(e){}                                              // 存满了也不影响记录
 }
+setTimeout(function(){ window.__snapReady = true; }, 1200);
 function snapSummary(s){
   try{
     var o = JSON.parse(s);
@@ -1039,7 +1041,7 @@ async function renderSettings(){
     <div class="set-row"><div class="k"><b>刷新页面</b><span>功能有更新时，点一下就到最新页面</span></div>
       <button class="btn ghost" onclick="refreshApp()">刷新</button></div>
 
-    <div class="set-row"><div class="k"><b>关于</b><span>物品存放位置 · 本地登记本　v1.5<br>数据只在本机，不上传。iPad 横屏用着更舒服。</span></div></div>
+    <div class="set-row"><div class="k"><b>关于</b><span>物品存放位置 · 本地登记本　v1.6<br>数据只在本机，不上传。iPad 横屏用着更舒服。</span></div></div>
   </div>`;
 }
 function blobToDataURL(b){
