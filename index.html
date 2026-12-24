@@ -168,6 +168,9 @@ textarea.field{resize:vertical;min-height:64px;line-height:1.6}
 .emopick button{width:34px;height:34px;border-radius:10px;background:var(--bg2);font-size:17px;display:grid;place-items:center}
 .emopick button.on{background:#ffe2d1;box-shadow:inset 0 0 0 2px var(--red2)}
 .actions{display:flex;gap:9px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
+.chk{display:flex;align-items:flex-start;gap:8px;margin-top:12px;font-size:13px;color:var(--sub);line-height:1.5;cursor:pointer}
+.chk input{-webkit-appearance:auto;appearance:auto;width:17px;height:17px;flex:0 0 17px;margin:1px 0 0;accent-color:var(--red)}
+.chk span{flex:1;min-width:0}
 
 #refreshMask{position:fixed;inset:0;z-index:90;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;
   background:var(--bg);font-size:14px;font-weight:700;color:var(--sub)}
@@ -309,6 +312,23 @@ setMode('list');closeDetailOnPhone()"><i><svg class="ic" viewBox="0 0 24 24"><pa
     <div class="actions">
       <button class="btn ghost" onclick="closeModal('pcModal')">取消</button>
       <button class="btn primary" onclick="pcSend()">发送</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="impModal">
+  <div class="sheet">
+    <h2>接收这份备份？</h2>
+    <p class="hint" id="impName" style="word-break:break-all;margin-top:2px"></p>
+    <div style="background:var(--bg2);border-radius:14px;padding:12px 13px;margin-top:12px;font-size:13px;line-height:1.7">
+      <div style="font-weight:700;color:var(--text)">文件里：<span id="impIn"></span></div>
+      <div style="color:var(--sub)">这台设备现在：<span id="impHave"></span></div>
+    </div>
+    <p class="hint" style="color:#e0453a;margin-top:10px">确定接收后，现在这些会被整个换掉，找不回来。</p>
+    <label class="chk"><input type="checkbox" id="impMerge" onchange="$('impOk').textContent=this.checked?'确定合并':'确定接收'"><span>只合并进来，保留现在的记录（不清空）</span></label>
+    <div class="actions">
+      <button class="btn ghost" onclick="closeModal('impModal')">先不要</button>
+      <button class="btn primary" id="impOk" onclick="impGo()">确定接收</button>
     </div>
   </div>
 </div>
@@ -926,7 +946,7 @@ async function renderSettings(){
     <div class="set-row"><div class="k"><b>刷新页面</b><span>功能有更新时，点一下就到最新页面</span></div>
       <button class="btn ghost" onclick="refreshApp()">刷新</button></div>
 
-    <div class="set-row"><div class="k"><b>关于</b><span>物品存放位置 · 本地登记本　v1.3<br>数据只在本机，不上传。iPad 横屏用着更舒服。</span></div></div>
+    <div class="set-row"><div class="k"><b>关于</b><span>物品存放位置 · 本地登记本　v1.4<br>数据只在本机，不上传。iPad 横屏用着更舒服。</span></div></div>
   </div>`;
 }
 function blobToDataURL(b){
@@ -1010,6 +1030,8 @@ async function exportBackup(){
   setTimeout(()=>URL.revokeObjectURL(a.href),6000);
   db.lastBackup=Date.now(); saveDB(); renderSettings(); renderBackupTip(); toast('备份已导出（含照片）');
 }
+let pendingImport=null;
+
 function pickImport(){
   const inp=document.createElement('input');
   inp.type='file'; inp.accept='application/json,.json';
@@ -1022,22 +1044,53 @@ function pickImport(){
       if(Array.isArray(d.locs))locs=d.locs;
       else if(Array.isArray(d))locs=d;
       if(!locs)throw new Error('格式不对');
-      if(!confirm('导入会覆盖现在的位置和东西，继续？'))return;
-      db.locs=locs.map(l=>({id:l.id||uid(),name:l.name||'没写名字',emoji:l.emoji||'box',note:l.note||'',items:(l.items||[]).map(it=>({id:it.id||uid(),name:it.name||'东西',qty:it.qty==null?1:it.qty,unit:it.unit||'',note:it.note||'',addedAt:it.addedAt||Date.now(),hasImg:!!it.hasImg}))}));
-      db.cur=db.locs[0]?db.locs[0].id:null;
-      saveDB();
-      const ph=d.photos||{};
-      const keys=Object.keys(ph);
-      if(keys.length){
-        toast('正在恢复 '+keys.length+' 张照片…',2600);
-        for(const k of keys){
-          try{ await idbPut(k,dataURLToBlob(ph[k])); }catch(e){}
-        }
-      }
-      renderAll(); toast('导入完成');
+      const clean=locs.map(l=>({id:l.id||uid(),name:l.name||'没写名字',emoji:l.emoji||'box',note:l.note||'',items:(l.items||[]).map(it=>({id:it.id||uid(),name:it.name||'东西',qty:it.qty==null?1:it.qty,unit:it.unit||'',note:it.note||'',addedAt:it.addedAt||Date.now(),hasImg:!!it.hasImg}))}));
+      pendingImport={locs:clean,photos:d.photos||{},name:f.name};
+      // 先问一句，给个反悔的机会
+      $('impName').textContent=f.name;
+      $('impIn').textContent=clean.length+' 个位置 · '+clean.reduce((n,l)=>n+l.items.length,0)+' 样东西 · '+Object.keys(pendingImport.photos).length+' 张照片';
+      const hn=db.locs.length, hi=db.locs.reduce((n,l)=>n+(l.items||[]).length,0);
+      const hp=db.locs.reduce((n,l)=>n+(l.items||[]).filter(it=>it.hasImg).length,0);
+      $('impHave').textContent=hn+' 个位置 · '+hi+' 样东西 · '+hp+' 张照片';
+      $('impMerge').checked=false;
+      $('impOk').textContent='确定接收';
+      $('impModal').classList.add('show');
     }catch(e){toast('这个文件读不了，看看是不是备份文件');}
   };
   inp.click();
+}
+
+function mergeLocs(a,b){
+  for(const nl of b){
+    let ex=a.find(l=>l.id===nl.id)||a.find(l=>l.name===nl.name);
+    if(!ex){ a.push(nl); continue; }
+    ex.items=ex.items||[];
+    for(const ni of nl.items||[]){
+      const e2=ex.items.find(it=>it.id===ni.id)||ex.items.find(it=>it.name===ni.name);
+      if(e2)Object.assign(e2,ni); else ex.items.push(ni);
+    }
+    if(!ex.emoji&&nl.emoji)ex.emoji=nl.emoji;
+    if(!ex.note&&nl.note)ex.note=nl.note;
+  }
+}
+
+async function impGo(){
+  if(!pendingImport)return;
+  const merge=$('impMerge').checked;
+  const {locs,photos}=pendingImport;
+  if(merge) mergeLocs(db.locs,locs); else db.locs=locs;
+  if(!db.cur||!db.locs.some(l=>l.id===db.cur)) db.cur=db.locs[0]?db.locs[0].id:null;
+  saveDB();
+  const keys=Object.keys(photos||{});
+  closeModal('impModal'); pendingImport=null;
+  renderAll();
+  if(keys.length){
+    toast('正在恢复 '+keys.length+' 张照片…',2600);
+    for(const k of keys){
+      try{ await idbPut(k,dataURLToBlob(photos[k])); }catch(e){}
+    }
+  }
+  renderAll(); toast(merge?'已经合并进来':'接收完成');
 }
 
 /* ================= 模式切换 ================= */
