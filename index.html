@@ -417,7 +417,100 @@ function loadDB(){
     return d;
   }catch(e){return JSON.parse(JSON.stringify(DEF));}
 }
-function saveDB(){localStorage.setItem(KEY,JSON.stringify(db));}
+function saveDB(){const _s=JSON.stringify(db);localStorage.setItem(KEY,_s);try{snapAuto(_s)}catch(e){}}
+
+/* ===== 本地自动留底：永远保留最新 3 份，导入时能直接选 ===== */
+var SNAP_KEY = KEY + ':snap';
+var SNAP_MAX = 3;
+function snapAll(){
+  try{ var a = JSON.parse(localStorage.getItem(SNAP_KEY) || '[]'); return Array.isArray(a) ? a : []; }
+  catch(e){ return []; }
+}
+function snapAuto(s){
+  try{
+    s = s || JSON.stringify(db);
+    var a = snapAll();
+    if(a.length && a[a.length-1].d === s) return;          // 没变就不占位
+    a.push({t: Date.now(), d: s});
+    while(a.length > SNAP_MAX) a.shift();
+    localStorage.setItem(SNAP_KEY, JSON.stringify(a));
+  }catch(e){}                                              // 存满了也不影响记录
+}
+function snapSummary(s){
+  try{
+    var o = JSON.parse(s);
+    if(Array.isArray(o.locs)) return o.locs.length + ' 个位置';
+    if(Array.isArray(o.recipes)) return o.recipes.length + ' 道菜';
+    if(Array.isArray(o.themes)) return o.themes.length + ' 个主题';
+    var n = 0; for(var k in o){ if(Array.isArray(o[k])) n += o[k].length; }
+    return n + ' 条记录';
+  }catch(e){ return ''; }
+}
+function snapPick(){
+  var a = snapAll();
+  var old = document.getElementById('snapMask'); if(old) old.remove();
+  var m = document.createElement('div');
+  m.id = 'snapMask';
+  m.style.cssText = 'position:fixed;inset:0;background:rgba(40,25,18,.42);z-index:300;display:flex;align-items:center;justify-content:center;padding:18px';
+  var rows = '';
+  for(var i = a.length - 1; i >= 0; i--){
+    var it = a[i], dt = new Date(it.t);
+    var lab = dt.toLocaleDateString('zh-CN',{month:'long',day:'numeric'}) + ' ' +
+              dt.toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+    rows += '<div style="display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid #ececf0">'
+      + '<div style="flex:1;min-width:0"><b style="display:block;font-size:14px;font-weight:600">' + lab + '</b>'
+      + '<span style="font-size:12px;color:#8a8a90">' + snapSummary(it.d) + '</span></div>'
+      + '<button data-i="' + i + '" style="border:0;background:#f0f0f3;color:#1d1d1f;font-size:13px;font-weight:600;padding:8px 14px;border-radius:999px">用这份</button></div>';
+  }
+  if(!a.length) rows = '<p style="margin:12px 0 2px;font-size:12.5px;color:#8a8a90;line-height:1.7">还没有自动留底。改点东西、再关一次 App，这里就有了。</p>';
+  var fileBtn = (typeof pickImport === 'function')
+    ? '<button id="snapFile" style="flex:1;border:1px solid #e5e5ea;background:#fff;color:#1d1d1f;font-size:13.5px;font-weight:600;padding:11px 0;border-radius:12px">从文件选…</button>'
+    : '';
+  m.innerHTML = '<div style="background:#fff;border-radius:20px;padding:20px 18px 14px;width:100%;max-width:420px;max-height:82vh;overflow:auto;box-shadow:0 18px 50px rgba(40,20,10,.24)">'
+    + '<h2 style="margin:0 0 4px;font-size:18px">恢复到哪一份？</h2>'
+    + '<p style="margin:0 0 6px;font-size:12.5px;color:#8a8a90;line-height:1.6">每次改动都会悄悄留一份，只留最新 3 份。</p>'
+    + rows
+    + '<div style="display:flex;gap:9px;margin-top:14px">'
+    + fileBtn
+    + '<button id="snapNo" style="flex:1;border:0;background:#f0f0f3;color:#1d1d1f;font-size:13.5px;font-weight:600;padding:11px 0;border-radius:12px">先不要</button></div></div>';
+  document.body.appendChild(m);
+  m.onclick = function(e){
+    if(e.target === m || e.target.id === 'snapNo'){ m.remove(); return; }
+    if(e.target.id === 'snapFile'){ m.remove(); pickImport(); return; }
+    var b = e.target.closest ? e.target.closest('button[data-i]') : null;
+    if(b){ m.remove(); snapConfirm(parseInt(b.getAttribute('data-i'), 10)); }
+  };
+}
+function snapConfirm(i){
+  var a = snapAll(), it = a[i]; if(!it) return;
+  var dt = new Date(it.t);
+  var lab = dt.toLocaleDateString('zh-CN',{month:'long',day:'numeric'}) + ' ' + dt.toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  var m = document.createElement('div');
+  m.id = 'snapMask2';
+  m.style.cssText = 'position:fixed;inset:0;background:rgba(40,25,18,.5);z-index:310;display:flex;align-items:center;justify-content:center;padding:18px';
+  m.innerHTML = '<div style="background:#fff;border-radius:20px;padding:20px 18px 14px;width:100%;max-width:400px;box-shadow:0 18px 50px rgba(40,20,10,.24)">'
+    + '<h2 style="margin:0 0 6px;font-size:18px">恢复 ' + lab + ' 那份？</h2>'
+    + '<p style="margin:0 0 4px;font-size:12.5px;color:#8a8a90;line-height:1.7">那份里是 ' + snapSummary(it.d) + '。</p>'
+    + '<p style="margin:0;font-size:12.5px;color:#e0453a;line-height:1.7">现在的内容会被整个换掉，找不回来。</p>'
+    + '<div style="display:flex;gap:9px;margin-top:14px">'
+    + '<button id="snapNo2" style="flex:1;border:0;background:#f0f0f3;color:#1d1d1f;font-size:13.5px;font-weight:600;padding:11px 0;border-radius:12px">先不要</button>'
+    + '<button id="snapYes" style="flex:1;border:0;background:#2b2320;color:#fff;font-size:13.5px;font-weight:700;padding:11px 0;border-radius:12px">确定恢复</button></div></div>';
+  document.body.appendChild(m);
+  m.onclick = function(e){
+    if(e.target === m || e.target.id === 'snapNo2'){ m.remove(); return; }
+    if(e.target.id !== 'snapYes') return;
+    try{
+      var o = JSON.parse(it.d);
+      Object.keys(db).forEach(function(k){ if(!(k in o)) delete db[k]; });
+      Object.assign(db, o);
+      saveDB();
+      toast('已恢复，正在重新载入…');
+      setTimeout(function(){ location.reload(); }, 700);
+    }catch(err){ toast('这份读不出来'); }
+    m.remove();
+  };
+}
+
 function uid(){return 'x'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
 function $(id){return document.getElementById(id)}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
@@ -937,7 +1030,7 @@ async function renderSettings(){
       <button class="btn ghost" onclick="exportBackup()">导出</button></div>
 
     <div class="set-row"><div class="k"><b>导入备份</b><span>选一个之前导出的 .json，把登记恢复回来</span></div>
-      <button class="btn ghost" onclick="pickImport()">导入</button></div>
+      <button class="btn ghost" onclick="snapPick()">导入</button></div>
 
     <div class="set-row"><div class="k"><b>存储占用</b><span>已用 ${usage} / 可用约 ${quota}</span></div></div>
 
@@ -946,7 +1039,7 @@ async function renderSettings(){
     <div class="set-row"><div class="k"><b>刷新页面</b><span>功能有更新时，点一下就到最新页面</span></div>
       <button class="btn ghost" onclick="refreshApp()">刷新</button></div>
 
-    <div class="set-row"><div class="k"><b>关于</b><span>物品存放位置 · 本地登记本　v1.4<br>数据只在本机，不上传。iPad 横屏用着更舒服。</span></div></div>
+    <div class="set-row"><div class="k"><b>关于</b><span>物品存放位置 · 本地登记本　v1.5<br>数据只在本机，不上传。iPad 横屏用着更舒服。</span></div></div>
   </div>`;
 }
 function blobToDataURL(b){

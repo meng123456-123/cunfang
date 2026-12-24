@@ -1,4 +1,4 @@
-const CACHE = 'cunfang-v23';
+const CACHE = 'cunfang-v24';
 const ASSETS = ['./','./index.html','./manifest.webmanifest','./apple-touch-icon.png','./assets/icon-192.png','./assets/icon-512.png'];
 
 self.addEventListener('install', e=>{
