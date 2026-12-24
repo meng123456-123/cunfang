@@ -417,7 +417,7 @@ function loadDB(){
     return d;
   }catch(e){return JSON.parse(JSON.stringify(DEF));}
 }
-function saveDB(){const _s=JSON.stringify(db);localStorage.setItem(KEY,_s);try{snapAuto(_s)}catch(e){}}
+function saveDB(){const _s=JSON.stringify(db);localStorage.setItem(KEY,_s);window.__snapDirty=true;}
 
 /* ===== 本地自动留底：永远保留最新 3 份，导入时能直接选 ===== */
 var SNAP_KEY = KEY + ':snap';
@@ -438,6 +438,17 @@ function snapAuto(s){
   }catch(e){}                                              // 存满了也不影响记录
 }
 setTimeout(function(){ window.__snapReady = true; }, 1200);
+/* 只在这次用完、离开页面时留一份；改的过程中不占位 */
+function snapFlush(){
+  if(!window.__snapReady || !window.__snapDirty) return;
+  window.__snapDirty = false;
+  snapAuto();
+}
+document.addEventListener('visibilitychange', function(){
+  if(document.visibilityState === 'hidden') snapFlush();
+});
+window.addEventListener('pagehide', snapFlush);
+
 function snapSummary(s){
   try{
     var o = JSON.parse(s);
@@ -470,7 +481,7 @@ function snapPick(){
     : '';
   m.innerHTML = '<div style="background:#fff;border-radius:20px;padding:20px 18px 14px;width:100%;max-width:420px;max-height:82vh;overflow:auto;box-shadow:0 18px 50px rgba(40,20,10,.24)">'
     + '<h2 style="margin:0 0 4px;font-size:18px">恢复到哪一份？</h2>'
-    + '<p style="margin:0 0 6px;font-size:12.5px;color:#8a8a90;line-height:1.6">每次改动都会悄悄留一份，只留最新 3 份。</p>'
+    + '<p style="margin:0 0 6px;font-size:12.5px;color:#8a8a90;line-height:1.6">每次改完离开时留一份，只留最新 3 份。</p>'
     + rows
     + '<div style="display:flex;gap:9px;margin-top:14px">'
     + fileBtn
@@ -1041,7 +1052,7 @@ async function renderSettings(){
     <div class="set-row"><div class="k"><b>刷新页面</b><span>功能有更新时，点一下就到最新页面</span></div>
       <button class="btn ghost" onclick="refreshApp()">刷新</button></div>
 
-    <div class="set-row"><div class="k"><b>关于</b><span>物品存放位置 · 本地登记本　v1.6<br>数据只在本机，不上传。iPad 横屏用着更舒服。</span></div></div>
+    <div class="set-row"><div class="k"><b>关于</b><span>物品存放位置 · 本地登记本　v1.7<br>数据只在本机，不上传。iPad 横屏用着更舒服。</span></div></div>
   </div>`;
 }
 function blobToDataURL(b){
