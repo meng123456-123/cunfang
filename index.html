@@ -680,7 +680,7 @@ function renderLoc(){
   const body=items.length?items.map(it=>`<div class="thing" id="th_${it.id}" onclick="openItemModal('${l.id}','${it.id}')">
       ${photoBox(it)}
       <div class="nm"><b>${esc(it.name)}</b>
-        <span>${[it.note?esc(it.note):'', daysAgo(it.addedAt)].filter(Boolean).join(' · ')}</span></div>
+        <span>${it.note?esc(it.note):'&nbsp;'}</span></div>
       <div class="qty" onclick="event.stopPropagation()">
         <button onclick="bumpQty('${l.id}','${it.id}',-1)">−</button>
         <i>${esc(qtyText(it))}</i>
