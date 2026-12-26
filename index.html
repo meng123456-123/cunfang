@@ -595,6 +595,7 @@ function clearSearch(){
   const i=$('searchInput');
   i.value='';
   syncSearchClear();
+  db.hitItem='';
   document.querySelectorAll('.thing.hit').forEach(e=>e.classList.remove('hit'));
   if(window.innerWidth<761){
     setMode('list');                 /* 手机：回到列表页 */
@@ -615,29 +616,24 @@ function renderList(){
   const head=$('listHead');
 
   if(q){
-    const hits=[];
-    db.locs.forEach(l=>{
-      const inLoc=(l.name+' '+(l.note||'')).toLowerCase().includes(q);
-      l.items.forEach(it=>{
-        const inItem=(it.name+' '+(it.note||'')+' '+(it.unit||'')).toLowerCase().includes(q);
-        if(inItem||inLoc)hits.push({l,it});
-      });
-      if(inLoc&&!l.items.length)hits.push({l,it:null});
-    });
-    head.textContent='找到 '+hits.length+' 条';
-    if(!hits.length){
+    const hits=searchHits(q);
+    const nLoc=new Set(hits.map(h=>h.l.id)).size;
+    head.textContent='找到 '+hits.length+' 条'+(nLoc>1?' · '+nLoc+' 个位置':'');
+    if(!hits.length){ db.hitItem='';
       el.innerHTML='<div class="empty" style="padding:40px 16px"><span class="big"><svg class="ic" viewBox="0 0 24 24">'+IC.search+'</svg></span>没找到<br><span style="font-size:12.5px">换个词试试，比如「线」「瓶」</span></div>';
       return;
     }
     el.innerHTML=hits.map(h=>{
       if(!h.it){
-        return `<div class="itemwrap"><div class="item" onclick="openLoc('${h.l.id}')">
+        const on=(h.l.id===db.cur&&!db.hitItem)?' on':'';
+        return `<div class="itemwrap"><div class="item${on}" data-loc="${h.l.id}" onclick="openLoc('${h.l.id}')">
           <div class="em">${icVal(h.l.emoji)}</div>
           <div class="tx"><b>${esc(h.l.name)}</b><span>${esc(h.l.note||'这个位置')}</span></div>
           <div class="cnt">${h.l.items.length}</div>
         </div></div>`;
       }
-      return `<div class="itemwrap"><div class="item" onclick="openLoc('${h.l.id}','${h.it.id}')">
+      const on=(h.l.id===db.cur&&h.it.id===db.hitItem)?' on':'';
+      return `<div class="itemwrap"><div class="item${on}" data-loc="${h.l.id}" data-item="${h.it.id}" onclick="openLoc('${h.l.id}','${h.it.id}')">
         ${photoBox(h.it,'sm')}
         <div class="tx"><b>${esc(h.it.name)}</b><span>${svgOf('pin')} ${esc(h.l.name)}${h.l.note?' · '+esc(h.l.note):''}</span></div>
         <div class="cnt">${esc(qtyText(h.it))}</div>
@@ -664,12 +660,8 @@ function renderList(){
   }).join('');
 }
 
-/* 搜索：右侧自动打开命中的位置，并把命中的东西高亮 */
-function onSearchInput(){
-  renderList();
-  const q=(db.q||'').trim().toLowerCase();
-  const clear=()=>document.querySelectorAll('.thing.hit').forEach(e=>e.classList.remove('hit'));
-  if(!q){ clear(); return; }
+/* 搜索命中：把命中的东西（或整个位置）全部收出来 */
+function searchHits(q){
   const hits=[];
   db.locs.forEach(l=>{
     const inLoc=(l.name+' '+(l.note||'')).toLowerCase().includes(q);
@@ -677,19 +669,49 @@ function onSearchInput(){
       const inItem=(it.name+' '+(it.note||'')+' '+(it.unit||'')).toLowerCase().includes(q);
       if(inItem||inLoc)hits.push({l,it});
     });
+    if(inLoc&&!l.items.length)hits.push({l,it:null});
   });
-  if(!hits.length){ clear(); return; }
-  if(window.innerWidth<761) return;            /* 手机上留在列表页，不抢着跳 */
-  const first=hits.find(h=>h.it)||hits[0];
-  if(db.cur!==first.l.id){ db.cur=first.l.id; renderMain(); renderList(); }
+  return hits;
+}
+/* 右侧：把命中的东西全标橙框 */
+function markHits(hits){
   const ids=new Set(hits.filter(h=>h.it).map(h=>h.it.id));
-  let fe=null;
   document.querySelectorAll('.things>.thing').forEach(el=>{
-    const on=ids.has(el.id.replace(/^th_/,''));
-    el.classList.toggle('hit',on);
-    if(on&&!fe)fe=el;
+    el.classList.toggle('hit',ids.has(el.id.replace(/^th_/,'')));
   });
-  if(fe)fe.scrollIntoView({block:'center',behavior:'smooth'});
+}
+/* 左侧：当前打开的那一条变白底（跟正常点一样） */
+function markListOn(){
+  document.querySelectorAll('#listBody .item').forEach(el=>{
+    if(!el.dataset.loc)return;
+    el.classList.toggle('on',el.dataset.loc===db.cur&&(el.dataset.item||'')===(db.hitItem||''));
+  });
+}
+function scrollToHit(id){
+  if(!id)return;
+  setTimeout(()=>{
+    const el=document.getElementById('th_'+id);
+    if(el)el.scrollIntoView({block:'center',behavior:'smooth'});
+  },70);
+}
+/* 搜索：右侧自动打开命中的位置，并高亮命中的东西 */
+function onSearchInput(){
+  db.q=$('searchInput').value||'';
+  const q=db.q.trim().toLowerCase();
+  syncSearchClear();
+  if(!q){
+    db.hitItem='';
+    renderList(); markHits([]); renderMain(); return;
+  }
+  const hits=searchHits(q);
+  if(!hits.length){ db.hitItem=''; renderList(); markHits([]); return; }
+  if(window.innerWidth<761){ db.hitItem=''; renderList(); return; }   /* 手机上留在列表页 */
+  if(hits.some(h=>h.it&&h.it.id===db.hitItem&&h.l.id===db.cur)){
+    renderList(); markHits(hits); markListOn(); scrollToHit(db.hitItem); return;  /* 保持当前选中的那条 */
+  }
+  const first=hits.find(h=>h.it)||hits[0];                            /* 默认最上面那条 */
+  db.cur=first.l.id; db.hitItem=first.it?first.it.id:'';
+  renderList(); renderMain(); markHits(hits); markListOn(); scrollToHit(db.hitItem);
 }
 
 /* ================= 渲染：主区 ================= */
@@ -1151,6 +1173,13 @@ function openLoc(id,flashItemId){
   document.body.classList.add('mode-detail');
   document.body.classList.remove('mode-settings');
   const _sb=$('setBtn'); if(_sb)_sb.classList.remove('on');
+  const _q=(db.q||'').trim().toLowerCase();
+  if(_q){                                   /* 搜索中：右侧打开这一条并高亮 */
+    db.hitItem=flashItemId||'';
+    renderList(); renderMain();
+    markHits(searchHits(_q)); markListOn(); scrollToHit(db.hitItem);
+    return;
+  }
   renderList(); renderMain();
   if(flashItemId){
     setTimeout(()=>{
