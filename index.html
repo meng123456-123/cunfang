@@ -115,6 +115,7 @@ input,select,textarea{-webkit-appearance:none;appearance:none}
 }
 .thing.draging{box-shadow:0 18px 36px rgba(120,70,40,.24);position:relative;z-index:6;transform-origin:center;background:var(--card)}
 .dhead{position:relative;z-index:7}
+#dropSlot{position:fixed;border:2px dashed var(--red2);border-radius:16px;background:rgba(255,129,85,.07);pointer-events:none;z-index:5;display:none;box-sizing:border-box}
 #sortLine{position:absolute;left:0;right:0;height:2px;border-radius:2px;background:var(--red2);pointer-events:none;opacity:0;z-index:8;transition:top .1s ease,opacity .1s ease}
 .sect h2{margin:0 0 6px;font-size:13px;font-weight:800;color:var(--sub);letter-spacing:1px;display:flex;align-items:center;gap:8px}
 .sect h2 em{font-style:normal;color:var(--sub);font-weight:700;font-size:12px;margin-left:auto}
@@ -810,11 +811,12 @@ function startSort(row,sec,y,x){
   const pmEl=document.getElementById('paneMain');
   SORT={row,sec,rows,from:rows.indexOf(row),idx:rows.indexOf(row),
         startY:y,startX:(x==null?0:x),lastY:y,lastX:(x==null?0:x),pos,line,tm,twoCol,scrollRaf:0,
-        pm:pmEl,pm0:pmEl?pmEl.scrollTop:0};
+        pm:pmEl,pm0:pmEl?pmEl.scrollTop:0,sy:sy,sx:sx};
   row.classList.add('draging');
   row.style.transition='none';
   rows.forEach(r=>{ if(r!==row) r.style.transition='transform .2s cubic-bezier(.22,1,.36,1)'; });
   try{ navigator.vibrate&&navigator.vibrate(12); }catch(e){}
+  dropSlot(SORT.idx);
   loopScroll();
 }
 
@@ -862,13 +864,27 @@ function hitCell(xDoc,yDoc){
 }
 
 /* 拖动时其他卡片实时让位：往上拖，上面的就往下挤 */
+let slotEl=null;
+function dropSlot(idx){
+  if(!SORT)return;
+  if(!slotEl){ slotEl=document.createElement('div'); slotEl.id='dropSlot'; document.body.appendChild(slotEl); }
+  const n=SORT.pos.length, i=Math.max(0,Math.min(idx,n-1)), p=SORT.pos[i];
+  const sc=(SORT.pm?SORT.pm.scrollTop-SORT.pm0:0);
+  slotEl.style.display='block';
+  slotEl.style.left=(p.left-SORT.sx)+'px';
+  slotEl.style.top=(p.top-SORT.sy-sc)+'px';
+  slotEl.style.width=p.w+'px';
+  slotEl.style.height=p.h+'px';
+}
+
 function relayout(target){
   if(!SORT)return;
   const {rows,from,pos,row}=SORT;
+  dropSlot(target);
   rows.forEach((el,i)=>{
     if(el===row)return;
     let dst=i;
-    if(from<target){ if(i>from && i<target) dst=i-1; }
+    if(from<target){ if(i>from && i<=target) dst=i-1; }   /* 含目标格本身，它要让开 */
     else if(from>target){ if(i>=target && i<from) dst=i+1; }
     const a=pos[i], b=pos[dst];
     if(!b || (a.left===b.left && a.top===b.top)){ el.style.transform=''; }
@@ -916,6 +932,7 @@ function endSort(){
   row.style.transition='';
   row.classList.remove('draging');
   if(line)line.remove();
+  if(slotEl)slotEl.style.display='none';
   sortSuppress=true; setTimeout(()=>{sortSuppress=false;},400);
   const l=curLoc();
   SORT=null;
