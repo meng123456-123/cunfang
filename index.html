@@ -102,10 +102,16 @@ input,select,textarea{-webkit-appearance:none;appearance:none}
 .dhead .ttl h1{flex:none;max-width:70%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dhead .sub{font-size:12.5px;color:var(--sub);margin-top:0;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dtools{display:flex;gap:7px;margin-left:auto;flex:none}
-.sect{position:relative;margin-top:14px}
-@media (min-width:800px){
+.sect{position:relative;margin-top:14px;container-type:inline-size}
+@container (min-width:520px){
   .things{display:grid;grid-template-columns:1fr 1fr;column-gap:14px;row-gap:12px;align-items:start}
   .things>.thing{margin-bottom:0}
+}
+@supports not (container-type:inline-size){
+  @media (min-width:800px){
+    .things{display:grid;grid-template-columns:1fr 1fr;column-gap:14px;row-gap:12px;align-items:start}
+    .things>.thing{margin-bottom:0}
+  }
 }
 .thing.draging{box-shadow:0 18px 36px rgba(120,70,40,.24);position:relative;z-index:6;transform-origin:center;background:var(--card)}
 .dhead{position:relative;z-index:7}
@@ -795,7 +801,9 @@ function startSort(row,sec,y,x){
   const sy=window.scrollY, sx=window.scrollX;
   const pos=rows.map(r=>{const b=r.getBoundingClientRect();
     return {top:b.top+sy,h:b.height,left:b.left+sx,w:b.width};});
-  const twoCol=window.innerWidth>=800;
+  const twoCol=(()=>{ const t=document.querySelector('.things');
+    const g=t?getComputedStyle(t).gridTemplateColumns:'';
+    return !!g && g!=='none' && g.trim().split(/\s+/).length>1; })();
   const line=null;
   const tm=e2=>{ if(e2.cancelable)e2.preventDefault(); };
   document.addEventListener('touchmove',tm,{passive:false});
@@ -814,7 +822,8 @@ function dragTo(y,x){
   if(!SORT)return;
   SORT.lastY=y;
   if(x!=null)SORT.lastX=x;
-  SORT.row.style.transform='translate('+(SORT.lastX-SORT.startX)+'px,'+(y-SORT.startY)+'px) scale(1.02)';
+  const dxv=SORT.twoCol?((SORT.lastX-SORT.startX)):0;
+  SORT.row.style.transform='translate('+dxv+'px,'+(y-SORT.startY)+'px) scale(1.02)';
   const sc=(SORT.pm?SORT.pm.scrollTop-SORT.pm0:0);
   const yDoc=y+window.scrollY+sc, xDoc=SORT.lastX+window.scrollX;
   const pos=SORT.pos;
