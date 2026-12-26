@@ -41,9 +41,9 @@ input,select,textarea{-webkit-appearance:none;appearance:none}
 .btn.primary{background:var(--red);color:#fff;border:0}
 .btn.ghost{background:none;border:0.5px solid #d9d9e0}
 .listfoot .btn.primary,.dtools .btn.primary{border-radius:999px;corner-shape:round}   /* 独立动作按钮：苹果式胶囊 */
-.setbtn{display:none;width:34px;height:34px;padding:0;border:0;background:none;color:var(--sub);
+.setbtn{display:none;width:32px;height:32px;margin-left:2px;padding:0;border:0;background:none;color:#a5a5ac;
   border-radius:50%;place-items:center;flex:none;-webkit-tap-highlight-color:transparent}
-.setbtn svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.setbtn svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .setbtn:active{background:var(--bg2)}
 .setbtn.on{color:var(--red);background:#e2eeff}
 @media (min-width:761px){.setbtn{display:grid}}
@@ -574,7 +574,7 @@ function snapConfirm(i){
 }
 
 function uid(){return 'x'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
-const BUILD='v103 · 2026-12-27 02:00';
+const BUILD='v104 · 2026-12-27 02:14';
 function $(id){return document.getElementById(id)}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function toast(t,ms){const el=$('toast');el.textContent=t;el.classList.add('show');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('show'),ms||1900)}
@@ -776,7 +776,7 @@ function renderLoc(){
       ${photoBox(it)}
       <div class="nm"><b>${esc(it.name)}</b>
         ${it.note?`<span>${esc(it.note)}</span>`:''}</div>
-    </div>`;}).join(''):'<div class="empty" style="padding:26px 10px"><span class="big"><svg class="ic" viewBox="0 0 24 24">'+IC.basket+'</svg></span>这个位置还空着<br><span style="font-size:12.5px">点右上「＋ 加东西」</span></div>';
+    </div>`;}).join(''):'<div class="empty" style="padding:26px 10px"><span class="big"><svg class="ic" viewBox="0 0 24 24">'+IC.basket+'</svg></span>这个位置还空着<br><span style="font-size:12.5px">点右上「＋ 新东西」</span></div>';
 
   el.innerHTML=`<div class="detail">
     <button class="back-btn" onclick="closeDetailOnPhone()">‹ 全部位置</button>
@@ -786,7 +786,7 @@ function renderLoc(){
         <div class="sub">${esc(l.note||'没写细位置')}</div>
       </div>
       <div class="dtools">
-        <button class="btn primary" onclick="openItemModal('${l.id}')">＋ 加东西</button>
+        <button class="btn primary" onclick="openItemModal('${l.id}')">＋ 新东西</button>
         <button class="btn ghost iconbtn only-phone" onclick="openLocModal('${l.id}')" aria-label="编辑位置" title="编辑位置"><svg viewBox="0 0 24 24"><path d="M12.4 4.5H7A2.5 2.5 0 0 0 4.5 7v10A2.5 2.5 0 0 0 7 19.5h10a2.5 2.5 0 0 0 2.5-2.5v-5.4"/><path d="M17.2 3.8a2.05 2.05 0 0 1 2.9 2.9l-7.6 7.6-3.7.8.8-3.7 7.6-7.6z"/></svg></button>
       </div>
     </div>
