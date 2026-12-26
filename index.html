@@ -176,6 +176,7 @@ input,select,textarea{-webkit-appearance:none;appearance:none}
 @media (min-width:761px){
   .listfoot{display:flex;align-items:center;gap:6px;padding:10px 12px;border-top:1px solid var(--line);background:var(--bg);flex:none}
   .listfoot .btn.primary{flex:1;padding:10px 12px;font-size:14px}
+  .listfoot #editLocBtn{background:var(--card);border:1px solid transparent;box-shadow:0 1px 2px rgba(0,0,0,.06);padding:10px 14px;font-size:14px;color:var(--text)}
   .listfoot .setbtn{display:grid}
 }
 @media (display-mode:standalone){
@@ -568,7 +569,7 @@ function snapConfirm(i){
 }
 
 function uid(){return 'x'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
-const BUILD='v86 · 2026-12-27 00:20';
+const BUILD='v87 · 2026-12-27 00:35';
 function $(id){return document.getElementById(id)}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function toast(t,ms){const el=$('toast');el.textContent=t;el.classList.add('show');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('show'),ms||1900)}
