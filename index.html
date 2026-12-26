@@ -785,16 +785,38 @@ function dragTo(y,x){
   SORT.row.style.transform='translate('+(SORT.lastX-SORT.startX)+'px,'+(y-SORT.startY)+'px) scale(1.02)';
   const yDoc=y+window.scrollY, xDoc=SORT.lastX+window.scrollX;
   const pos=SORT.pos;
-  let near=0, minD=1e9;
-  for(let i=0;i<pos.length;i++){
-    const d=Math.abs(yDoc-(pos[i].top+pos[i].h/2))+Math.abs(xDoc-(pos[i].left+pos[i].w/2))*0.6;
-    if(d<minD){ minD=d; near=i; }
-  }
-  const p=pos[near];
   let idx;
-  if(SORT.twoCol){ idx=near; }                              // 两列：拖到哪一格就站哪一格，上下左右都认
-  else { idx=(yDoc>p.top+p.h/2)?near+1:near; }              // 单列：按上下半插入
+  if(SORT.twoCol){
+    idx=hitCell(xDoc,yDoc);                                  // 两列：指针落在哪一格就站哪一格
+  }else{
+    let near=0,minD=1e9;
+    for(let i=0;i<pos.length;i++){
+      const d=Math.abs(yDoc-(pos[i].top+pos[i].h/2));
+      if(d<minD){ minD=d; near=i; }
+    }
+    idx=(yDoc>pos[near].top+pos[near].h/2)?near+1:near;       // 单列：按上下半插入
+  }
   if(idx!==SORT.idx){ SORT.idx=idx; relayout(idx); }
+}
+
+/* 两列网格：按指针的横纵坐标直接定到行列，哪个方向斜着挪都认 */
+function hitCell(xDoc,yDoc){
+  const pos=SORT.pos, n=pos.length;
+  const lefts=[...new Set(pos.map(p=>Math.round(p.left)))].sort((a,b)=>a-b);
+  const twoCol=lefts.length>1;
+  let col=0;
+  if(twoCol){
+    const lb=lefts[0]+pos[0].w, lt=lefts.length>1?lefts[1]:lb;   // 左列右边界、右列左边界
+    col = xDoc < (lb+lt)/2 ? 0 : 1;
+  }
+  const rowsY=[];
+  pos.forEach(p=>{ const c=p.top+p.h/2;
+    if(!rowsY.some(v=>Math.abs(v-c)<p.h*0.5)) rowsY.push(c); });
+  rowsY.sort((a,b)=>a-b);
+  let r=0,bd=1e9;
+  rowsY.forEach((c,i)=>{ const d=Math.abs(yDoc-c); if(d<bd){ bd=d; r=i; } });
+  const cols = twoCol?2:1;
+  return Math.max(0,Math.min(r*cols+col, n-1));
 }
 
 /* 拖动时其他卡片实时让位：往上拖，上面的就往下挤 */
