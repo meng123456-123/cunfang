@@ -572,7 +572,7 @@ function snapConfirm(i){
 }
 
 function uid(){return 'x'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
-const BUILD='v66 · 2026-12-26 21:34';
+const BUILD='v67 · 2026-12-26 21:42';
 function $(id){return document.getElementById(id)}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function toast(t,ms){const el=$('toast');el.textContent=t;el.classList.add('show');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('show'),ms||1900)}
@@ -1324,7 +1324,7 @@ function openItemModal(locId,itemId){
   editingItemLoc=locId; editingItemId=itemId||null;
   const it=itemId?l.items.find(x=>x.id===itemId):null;
   $('itemTitle').textContent=it?'编辑东西':'添加东西';
-  $('itemLocHint').textContent='放到：'+l.name+(l.note?' · '+l.note:'')+'（放错了可以点下面「挪到别的柜」）';
+  $('itemLocHint').textContent='放到：'+l.name+(l.note?' · '+l.note:'');
   $('itName').value=it?it.name:'';
   $('itQty').value=it?it.qty:1;
   $('itNote').value=it?(it.note||''):'';
