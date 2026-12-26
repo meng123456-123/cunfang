@@ -1,4 +1,4 @@
-const CACHE = 'cunfang-v62';
+const CACHE = 'cunfang-v63';
 const ASSETS = ['./','./index.html','./manifest.webmanifest','./apple-touch-icon.png','./assets/icon-192.png','./assets/icon-512.png'];
 
 /* 兜底页：网络和缓存都拿不到时也不留白屏，自动再试一次 */
@@ -24,7 +24,10 @@ function fallbackHTML(){
 self.addEventListener('install', e=>{
   e.waitUntil((async()=>{
     // 先把新缓存装满，再让新版本接管，避免中间出现“缓存已清空、新页面还没到”的空窗
-    try{ const c = await caches.open(CACHE); await c.addAll(ASSETS); }catch(err){}
+    for(let i=0;i<3;i++){
+      try{ const c = await caches.open(CACHE); await c.addAll(ASSETS); break; }
+      catch(err){ await new Promise(r=>setTimeout(r,1200)); }
+    }
     try{ await self.skipWaiting(); }catch(err){}
   })());
 });
@@ -32,8 +35,13 @@ self.addEventListener('install', e=>{
 self.addEventListener('activate', e=>{
   e.waitUntil((async()=>{
     try{
-      const ks = await caches.keys();
-      await Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)));
+      // 只有新缓存真的装进了页面，才删旧版缓存；否则保留旧版，网络抖时还能打开
+      const cur = await caches.open(CACHE);
+      const hasShell = await cur.match('./index.html');
+      if(hasShell){
+        const ks = await caches.keys();
+        await Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)));
+      }
     }catch(err){}
     try{ await self.clients.claim(); }catch(err){}
   })());
