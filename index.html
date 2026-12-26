@@ -31,7 +31,7 @@ input,select,textarea{-webkit-appearance:none;appearance:none}
 /* 顶栏 */
 .topbar{height:50px;box-sizing:content-box;display:flex;align-items:center;gap:10px;
   padding:max(env(safe-area-inset-top),28px) 16px 0;
-  background:var(--bg);position:relative;z-index:8;flex:none}
+  background:var(--bg);border-bottom:1px solid var(--line);position:relative;z-index:8;flex:none}
 .logo{width:34px;height:34px;border-radius:11px;background:linear-gradient(140deg,#d5e7ff,#aecfff);display:grid;place-items:center;font-size:17px;flex:none}
 .topbar h1{margin:0;font-size:17px;font-weight:700;letter-spacing:.2px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .btn{border-radius:12px;padding:8px 13px;font-weight:700;font-size:13.5px;background:var(--bg2);border:1px solid var(--line);white-space:nowrap}
@@ -178,7 +178,7 @@ input,select,textarea{-webkit-appearance:none;appearance:none}
   .listfoot .setbtn{display:grid}
 }
 @media (display-mode:standalone){
-  .topbar{padding-top:max(env(safe-area-inset-top),28px);background:var(--bg)}
+  .topbar{padding-top:max(env(safe-area-inset-top),28px);background:var(--card)}
 }
 /* iPad 主屏（宽屏）：状态栏那层更厚，留 30；手机保持 28 */
 @media (display-mode:standalone) and (min-width:761px){
@@ -571,7 +571,7 @@ function snapConfirm(i){
 }
 
 function uid(){return 'x'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
-const BUILD='v79 · 2026-12-26 23:02';
+const BUILD='v80 · 2026-12-26 23:10';
 function $(id){return document.getElementById(id)}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function toast(t,ms){const el=$('toast');el.textContent=t;el.classList.add('show');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('show'),ms||1900)}
