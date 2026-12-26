@@ -111,9 +111,9 @@ input,select,textarea{-webkit-appearance:none;appearance:none}
 .sect h2 em{font-style:normal;color:var(--sub);font-weight:700;font-size:12px;margin-left:auto}
 .thing{display:flex;align-items:center;gap:9px;padding:8px 12px;margin-bottom:10px;background:var(--card);border-radius:16px;box-shadow:0 2px 10px rgba(120,70,40,.055);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .thing:last-child{margin-bottom:0}
-.thing .nm{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center}
-.thing .nm b{display:block;font-size:14px;font-weight:700;word-break:break-all}
-.thing .nm span{font-size:11px;color:var(--sub);display:block;margin-top:1px;line-height:1.25}
+.thing .nm{flex:1;min-width:0;display:flex;flex-direction:row;align-items:baseline;gap:8px}
+.thing .nm b{font-size:14px;font-weight:700;flex:none;max-width:58%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.thing .nm span{font-size:11px;color:var(--sub);flex:1;min-width:0;margin:0;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .qty{display:flex;align-items:center;gap:2px;flex:none}
 .qty button{width:27px;height:27px;border-radius:9px;background:var(--bg2);color:var(--sub);font-weight:800;font-size:15px;display:grid;place-items:center}
 .qty button:active{transform:scale(.94)}
