@@ -479,13 +479,11 @@ function snapSaveNow(){
     var a = snapAll();
     if(a.length && a[a.length-1].d === s){
       window.__snapDirty = false;
-      toast('这一份已经存过了');
       return;
     }
     window.__snapDirty = false;
     window.__snapReady = true;
     snapAuto(s);
-    toast('存好了，这是最新一份');
   }catch(e){ toast('没存上，稍后再试'); }
 }
 /* 只在这次用完、离开页面时留一份；改的过程中不占位 */
@@ -567,7 +565,6 @@ function snapConfirm(i){
       Object.keys(db).forEach(function(k){ if(!(k in o)) delete db[k]; });
       Object.assign(db, o);
       saveDB();
-      toast('已恢复，正在重新载入…');
       setTimeout(function(){ location.reload(); }, 700);
     }catch(err){ toast('这份读不出来'); }
     m.remove();
@@ -575,7 +572,7 @@ function snapConfirm(i){
 }
 
 function uid(){return 'x'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
-const BUILD='v65 · 2026-12-26 21:28';
+const BUILD='v66 · 2026-12-26 21:34';
 function $(id){return document.getElementById(id)}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function toast(t,ms){const el=$('toast');el.textContent=t;el.classList.add('show');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('show'),ms||1900)}
@@ -1247,12 +1244,11 @@ function saveLoc(){
       if(moveItem(mv,l.id)){
         document.body.classList.add('mode-detail');
         openLoc(l.id,mv);
-        toast('「'+nm+'」已经挪进「'+name+'」');
       }
       return;
     }
   }
-  saveDB(); closeModal('locModal'); renderAll(); toast('存好了');
+  saveDB(); closeModal('locModal'); renderAll();
 }
 function delLoc(id){
   const l=db.locs.find(x=>x.id===id); if(!l)return;
@@ -1261,7 +1257,7 @@ function delLoc(id){
   l.items.forEach(it=>{ if(it.hasImg)idbDel(it.id); });
   db.locs=db.locs.filter(x=>x.id!==id);
   if(db.cur===id)db.cur=db.locs[0]?db.locs[0].id:null;
-  saveDB(); renderAll(); toast('删掉了');
+  saveDB(); renderAll();
 }
 
 
@@ -1296,7 +1292,6 @@ function doMove(toLocId){
   if(ok){
     document.body.classList.add('mode-detail');
     openLoc(toLocId,id);
-    toast('「'+name+'」挪过来了');
   }
 }
 function moveFromEdit(){
@@ -1319,7 +1314,7 @@ function deleteFromEdit(){
   if(!confirm('删掉「'+it.name+'」？它的照片也一起删。'))return;
   l.items=l.items.filter(x=>x.id!==editingItemId);
   if(it.hasImg)idbDel(it.id);
-  saveDB(); closeModal('itemModal'); document.body.classList.remove('mode-detail'); renderAll(); toast('删掉了');
+  saveDB(); closeModal('itemModal'); document.body.classList.remove('mode-detail'); renderAll();
 }
 
 /* ================= 物品操作 ================= */
@@ -1351,7 +1346,7 @@ function saveItem(){
     target={id:uid(),name,qty:isNaN(qty)?1:qty,note,addedAt:Date.now(),hasImg:false};
     l.items.unshift(target);
   }
-  saveDB(); closeModal('itemModal'); renderAll(); toast('记上了');
+  saveDB(); closeModal('itemModal'); renderAll();
   if(target){
     if(pendingPhoto){
       const blob=pendingPhoto; pendingPhoto=null;
@@ -1472,7 +1467,6 @@ async function pcSend(){
     const j=await res.json();
     if(j&&j.ok){
       db.lastBackup=Date.now(); saveDB(); renderSettings(); renderBackupTip();
-      toast('已发到电脑：'+j.msg,3200);
       return;
     }
     toast('没成功：'+((j&&j.msg)||'电脑那边没认'),3200);
@@ -1504,7 +1498,7 @@ async function exportBackup(){
   a.download='物品存放位置-备份-'+new Date().toISOString().slice(0,10)+'.json';
   a.click();
   setTimeout(()=>URL.revokeObjectURL(a.href),6000);
-  db.lastBackup=Date.now(); saveDB(); renderSettings(); renderBackupTip(); toast('备份已导出（含照片）');
+  db.lastBackup=Date.now(); saveDB(); renderSettings(); renderBackupTip();
 }
 let pendingImport=null;
 
@@ -1566,7 +1560,7 @@ async function impGo(){
       try{ await idbPut(k,dataURLToBlob(photos[k])); }catch(e){}
     }
   }
-  renderAll(); toast(merge?'已经合并进来':'接收完成');
+  renderAll();
 }
 
 /* ================= 模式切换 ================= */
