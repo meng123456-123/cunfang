@@ -296,8 +296,6 @@ setMode('list');closeDetailOnPhone()"><i><svg class="ic" viewBox="0 0 24 24"><pa
     <p class="hint" id="itemLocHint"></p>
     <label class="lb">东西名称</label>
     <input class="field" id="itName" placeholder="例：充电线 / 备用灯泡 / 冬被">
-    <label class="lb">数量</label>
-    <input class="field" id="itQty" type="number" inputmode="decimal" value="1" placeholder="1">
     <label class="lb">备注（选填）</label>
     <input class="field" id="itNote" placeholder="型号、颜色、保质期…">
     <label class="lb">照片（选填，存进 App 里，删相册也不影响）</label>
@@ -309,7 +307,7 @@ setMode('list');closeDetailOnPhone()"><i><svg class="ic" viewBox="0 0 24 24"><pa
       </div>
     </div>
     <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap">
-      <button class="btn ghost" onclick="moveFromEdit()">挪到别的柜</button>
+      <button class="btn ghost" onclick="moveFromEdit()">挪到别的位置</button>
       <button class="btn danger" onclick="deleteFromEdit()">删掉此物品</button>
     </div>
     <div class="actions">
@@ -572,7 +570,7 @@ function snapConfirm(i){
 }
 
 function uid(){return 'x'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
-const BUILD='v67 · 2026-12-26 21:42';
+const BUILD='v68 · 2026-12-26 21:50';
 function $(id){return document.getElementById(id)}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function toast(t,ms){const el=$('toast');el.textContent=t;el.classList.add('show');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('show'),ms||1900)}
@@ -1326,7 +1324,6 @@ function openItemModal(locId,itemId){
   $('itemTitle').textContent=it?'编辑东西':'添加东西';
   $('itemLocHint').textContent='放到：'+l.name+(l.note?' · '+l.note:'');
   $('itName').value=it?it.name:'';
-  $('itQty').value=it?it.qty:1;
   $('itNote').value=it?(it.note||''):'';
   openItemModalPhoto(it);
   $('itemModal').classList.add('show');
@@ -1336,14 +1333,13 @@ function saveItem(){
   const l=db.locs.find(x=>x.id===editingItemLoc); if(!l)return;
   const name=$('itName').value.trim();
   if(!name)return toast('东西名称写一下');
-  const qty=parseFloat($('itQty').value);
   const note=$('itNote').value.trim();
   let target=null;
   if(editingItemId){
     const it=l.items.find(x=>x.id===editingItemId);
-    if(it){it.name=name;it.qty=isNaN(qty)?1:qty;it.note=note;target=it;}
+    if(it){it.name=name;if(it.qty==null)it.qty=1;it.note=note;target=it;}
   }else{
-    target={id:uid(),name,qty:isNaN(qty)?1:qty,note,addedAt:Date.now(),hasImg:false};
+    target={id:uid(),name,qty:1,note,addedAt:Date.now(),hasImg:false};
     l.items.unshift(target);
   }
   saveDB(); closeModal('itemModal'); renderAll();
