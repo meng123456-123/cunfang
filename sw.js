@@ -1,4 +1,4 @@
-const CACHE = 'cunfang-v94';
+const CACHE = 'cunfang-v95';
 const ASSETS = ['./','./index.html','./manifest.webmanifest','./apple-touch-icon.png','./assets/icon-192.png','./assets/icon-512.png'];
 
 /* 兜底页：网络和缓存都拿不到时也不留白屏，自动再试一次 */

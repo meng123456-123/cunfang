@@ -71,7 +71,7 @@ input,select,textarea{-webkit-appearance:none;appearance:none}
 .pane-list{width:320px;border-right:1px solid var(--line);flex:none;background:var(--bg)}
 @media (min-width:761px) and (max-width:999px){:root{--listw:236px} .pane-list{width:236px}}
 .pane-main{flex:1;overflow-y:auto;background:var(--bgmain)}
-.search{display:flex;align-items:center;gap:8px;margin:10px 12px 6px;padding:9px 12px;background:var(--card);border:0.5px solid #d9d9e0;border-radius:13px}
+.search{display:flex;align-items:center;gap:8px;margin:10px 12px 6px;padding:9px 12px;background:var(--card);border:0.5px solid #c5c5d1;border-radius:13px}
 .search span{font-size:14px;color:var(--sub)}
 .search input{border:0;outline:none;background:none;flex:1;font-size:14px;min-width:0}
 .search .clr{display:none;width:18px;height:18px;padding:0;border:0;border-radius:50%;background:var(--bg2);color:var(--sub);flex:none;place-items:center;-webkit-tap-highlight-color:transparent}
@@ -571,7 +571,7 @@ function snapConfirm(i){
 }
 
 function uid(){return 'x'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
-const BUILD='v94 · 2026-12-27 08:49';
+const BUILD='v95 · 2026-12-27 09:59';
 function $(id){return document.getElementById(id)}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function toast(t,ms){const el=$('toast');el.textContent=t;el.classList.add('show');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('show'),ms||1900)}
