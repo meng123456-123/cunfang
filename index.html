@@ -98,7 +98,10 @@ input,select,textarea{-webkit-appearance:none;appearance:none}
 .dhead h1{margin:0;font-size:24px;font-weight:850;letter-spacing:.4px;word-break:break-all}
 .dhead .sub{font-size:12.5px;color:var(--sub);margin-top:5px}
 .dtools{display:flex;gap:7px;margin-left:auto;flex:none}
-.sect{background:var(--card);border-radius:18px;box-shadow:var(--shadow);padding:6px 14px 8px;margin-top:14px}
+.sect{position:relative;background:var(--card);border-radius:18px;box-shadow:var(--shadow);padding:6px 14px 8px;margin-top:14px}
+.thing.draging{background:var(--card);border-radius:14px;box-shadow:0 12px 26px rgba(120,70,40,.20);position:relative;z-index:6;border-bottom-color:transparent}
+.dhead{position:relative;z-index:7}
+#sortLine{position:absolute;left:12px;right:12px;height:2px;border-radius:2px;background:var(--red2);pointer-events:none;opacity:0;z-index:8;transition:top .1s ease,opacity .1s ease}
 .sect h2{margin:0 0 6px;font-size:13px;font-weight:800;color:var(--sub);letter-spacing:1px;display:flex;align-items:center;gap:8px}
 .sect h2 em{font-style:normal;color:var(--sub);font-weight:700;font-size:12px;margin-left:auto}
 .thing{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px dashed var(--line)}
@@ -706,6 +709,121 @@ function renderLoc(){
     </div>
   </div>`;
   paintPhotos();
+  bindSort();
+}
+
+/* ================= 长按拖动排序（手机 / iPad） ================= */
+let SORT=null, sortSuppress=false;
+
+function bindSort(){
+  const sec=document.querySelector('.sect');
+  if(!sec)return;
+  sec.addEventListener('click',e=>{
+    if(sortSuppress){ sortSuppress=false; e.stopPropagation(); e.preventDefault(); }
+  },true);
+  sec.querySelectorAll('.thing').forEach(row=>{
+    row.addEventListener('pointerdown',ev=>{
+      if(ev.button>0)return;
+      if(ev.target.closest('.qty'))return;
+      const x0=ev.clientX, y0=ev.clientY;
+      let started=false;
+      const hold=setTimeout(()=>{ started=true; startSort(row,sec,y0); },420);
+      const mv=e2=>{
+        if(!started){
+          if(Math.abs(e2.clientY-y0)>9||Math.abs(e2.clientX-x0)>9){ clearTimeout(hold); off(); }
+          return;
+        }
+        if(e2.cancelable)e2.preventDefault();
+        dragTo(e2.clientY);
+      };
+      const up=()=>{ clearTimeout(hold); off(); if(started)endSort(); };
+      const off=()=>{
+        window.removeEventListener('pointermove',mv);
+        window.removeEventListener('pointerup',up);
+        window.removeEventListener('pointercancel',up);
+      };
+      window.addEventListener('pointermove',mv,{passive:false});
+      window.addEventListener('pointerup',up);
+      window.addEventListener('pointercancel',up);
+    });
+  });
+}
+
+function startSort(row,sec,y){
+  const rows=[...sec.querySelectorAll('.thing')];
+  if(rows.length<2)return;
+  const sy=window.scrollY;
+  const pos=rows.map(r=>{const b=r.getBoundingClientRect();return {top:b.top+sy,h:b.height};});
+  const line=document.createElement('div');
+  line.id='sortLine';
+  sec.appendChild(line);
+  const tm=e2=>{ if(e2.cancelable)e2.preventDefault(); };
+  document.addEventListener('touchmove',tm,{passive:false});
+  SORT={row,sec,rows,from:rows.indexOf(row),idx:rows.indexOf(row),
+        startY:y,lastY:y,pos,line,tm,scrollRaf:0};
+  row.classList.add('draging');
+  try{ navigator.vibrate&&navigator.vibrate(12); }catch(e){}
+  drawLine();
+  loopScroll();
+}
+
+function dragTo(y){
+  if(!SORT)return;
+  SORT.lastY=y;
+  SORT.row.style.transform='translateY('+(y-SORT.startY)+'px)';
+  const yDoc=y+window.scrollY;
+  let idx=0;
+  for(let i=0;i<SORT.pos.length;i++){
+    if(yDoc > SORT.pos[i].top + SORT.pos[i].h/2) idx=i+1;
+  }
+  if(idx!==SORT.idx){ SORT.idx=idx; drawLine(); }
+}
+
+function drawLine(){
+  if(!SORT)return;
+  const {pos,idx,sec,line}=SORT;
+  const secTop=sec.getBoundingClientRect().top+window.scrollY;
+  let y;
+  if(idx<=0) y=pos[0].top;
+  else if(idx>=pos.length){ const p=pos[pos.length-1]; y=p.top+p.h; }
+  else y=pos[idx].top;
+  line.style.top=(y-secTop-1)+'px';
+  line.style.opacity=1;
+}
+
+function loopScroll(){
+  if(!SORT)return;
+  const h=window.innerHeight, y=SORT.lastY;
+  let d=0;
+  if(y<h*0.16)d=-9; else if(y>h*0.84)d=9;
+  if(d){ window.scrollBy(0,d); dragTo(y); }
+  SORT.scrollRaf=requestAnimationFrame(loopScroll);
+}
+
+function endSort(){
+  if(!SORT)return;
+  const {row,idx,from,line,scrollRaf,tm}=SORT;
+  cancelAnimationFrame(scrollRaf);
+  document.removeEventListener('touchmove',tm,{passive:false});
+  row.style.transform='';
+  row.classList.remove('draging');
+  if(line)line.remove();
+  sortSuppress=true; setTimeout(()=>{sortSuppress=false;},400);
+  const l=curLoc();
+  SORT=null;
+  const sy=window.scrollY;
+  const pm=document.getElementById('paneMain');
+  const pmTop=pm?pm.scrollTop:0;
+  if(l && idx!==from && idx!==from+1){
+    const it=l.items.splice(from,1)[0];
+    l.items.splice(idx>from?idx-1:idx,0,it);
+    saveDB(); renderMain();
+    toast('顺序记住了',1200);
+  }else{
+    renderMain();
+  }
+  window.scrollTo(0,sy);
+  if(pm)pm.scrollTop=pmTop;
 }
 
 
@@ -862,6 +980,10 @@ function pickPhoto(){
   inp.click();
 }
 function clearPhoto(){
+  const has=$('phPrev').style.backgroundImage && $('phPrev').style.backgroundImage!=='none';
+  if(pendingPhoto||has){
+    if(!confirm('把这张照片去掉？去掉后要重新选一张。'))return;
+  }
   pendingPhoto=null; pendingPhotoClear=true;
   $('phPrev').style.backgroundImage='';
   $('phPrev').innerHTML=PH_ICON;
