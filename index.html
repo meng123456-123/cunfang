@@ -34,6 +34,8 @@ input,select,textarea{-webkit-appearance:none;appearance:none}
   background:var(--bg);border-bottom:1px solid var(--line);position:relative;z-index:8;flex:none}
 .logo{width:34px;height:34px;border-radius:11px;background:linear-gradient(140deg,#d5e7ff,#aecfff);display:grid;place-items:center;font-size:17px;flex:none}
 .topbar h1{margin:0;font-size:17px;font-weight:700;letter-spacing:.2px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.btn,.logo,.search,.itemwrap,.item,.item .em,.itemact,.thing,.ph,.phprev,.bktip,.sheet,.field,.emopick button,.things>.empty,#photoModal .big,[style*="border-radius:12px"],[style*="border-radius:14px"],[style*="border-radius:20px"],[style*="border-radius:16px"]{corner-shape:squircle}
+.item .cnt,.search .clr,.spin,.setbtn,.bottomnav button.bn-add i,[style*="border-radius:999px"]{corner-shape:round}
 .btn{border-radius:12px;padding:8px 13px;font-weight:700;font-size:13.5px;background:var(--bg2);border:1px solid var(--line);white-space:nowrap}
 .btn:active{transform:scale(.97)}
 .btn.primary{background:var(--red);color:#fff;border:0}
@@ -126,14 +128,14 @@ input,select,textarea{-webkit-appearance:none;appearance:none}
   }
 }
 .thing.hit{position:relative}
-.thing.hit::after{content:"";position:absolute;inset:0;border:2px solid var(--red2);border-radius:16px;pointer-events:none}
+.thing.hit::after{content:"";position:absolute;inset:0;border:2px solid var(--red2);border-radius:18px;pointer-events:none}
 .thing.draging{box-shadow:0 18px 36px rgba(120,70,40,.24);position:relative;z-index:6;transform-origin:center;background:var(--card)}
 .dhead{position:relative;z-index:7}
-#dropSlot{position:fixed;border:2px dashed var(--red2);border-radius:16px;background:rgba(10,132,255,.07);pointer-events:none;z-index:5;display:none;box-sizing:border-box}
+#dropSlot{position:fixed;border:2px dashed var(--red2);border-radius:18px;background:rgba(10,132,255,.07);pointer-events:none;z-index:5;display:none;box-sizing:border-box}
 #sortLine{position:absolute;left:0;right:0;height:2px;border-radius:2px;background:var(--red2);pointer-events:none;opacity:0;z-index:8;transition:top .1s ease,opacity .1s ease}
 .sect h2{margin:0 0 6px;font-size:13px;font-weight:800;color:var(--sub);letter-spacing:1px;display:flex;align-items:center;gap:8px}
 .sect h2 em{font-style:normal;color:var(--sub);font-weight:700;font-size:12px;margin-left:auto}
-.thing{display:flex;align-items:center;gap:9px;padding:8px 12px;margin-bottom:10px;background:var(--card);border-radius:16px;box-shadow:0 2px 10px rgba(120,70,40,.055);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;border:1px solid #ebebf0;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.thing{display:flex;align-items:center;gap:9px;padding:8px 12px;margin-bottom:10px;background:var(--card);border-radius:18px;box-shadow:0 2px 10px rgba(120,70,40,.055);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;border:1px solid #ebebf0;box-shadow:0 1px 3px rgba(0,0,0,.04)}
 .thing:last-child{margin-bottom:0}
 .thing .nm{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center}
 .thing .nm b{display:block;font-size:14px;font-weight:700;word-break:break-all}
@@ -153,7 +155,7 @@ input,select,textarea{-webkit-appearance:none;appearance:none}
 #photoModal .cap{color:#fff;font-size:13px;margin-top:12px;opacity:.9}
 
 .empty{padding:52px 20px;text-align:center;color:var(--sub);font-size:13.5px;line-height:2}
-.things>.empty{background:var(--card);border-radius:16px;box-shadow:0 2px 10px rgba(120,70,40,.055);padding:44px 16px}
+.things>.empty{background:var(--card);border-radius:18px;box-shadow:0 2px 10px rgba(120,70,40,.055);padding:44px 16px}
 .empty .big{font-size:38px;display:block;margin-bottom:6px}
 
 /* 设置 */
@@ -569,7 +571,7 @@ function snapConfirm(i){
 }
 
 function uid(){return 'x'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
-const BUILD='v90 · 2026-12-27 01:15';
+const BUILD='v91 · 2026-12-27 01:40';
 function $(id){return document.getElementById(id)}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function toast(t,ms){const el=$('toast');el.textContent=t;el.classList.add('show');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('show'),ms||1900)}
