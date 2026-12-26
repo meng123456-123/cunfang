@@ -6,13 +6,13 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="物品存放位置">
-<meta name="theme-color" content="#eeeef2">
+<meta name="theme-color" content="#e8e8ee">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>物品存放位置</title>
 <style>
 :root{
-  --bg:#eeeef2; --bgmain:#f4f4f7; --bg2:#e1e1e8; --sel:#dcdce3; --card:#ffffff; --text:#1c1c1e; --sub:#8e8e93;
+  --bg:#e8e8ee; --bgmain:#f4f4f7; --bg2:#e1e1e8; --sel:#d3d3db; --card:#ffffff; --text:#1c1c1e; --sub:#8e8e93;
   --line:#e5e5ea; --red:#007aff; --red2:#0a84ff; --del:#ff3b30; --green:#34c759;
   --shadow:0 4px 16px rgba(0,0,0,.06); --radius:20px;
 }
@@ -572,7 +572,7 @@ function snapConfirm(i){
 }
 
 function uid(){return 'x'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
-const BUILD='v77 · 2026-12-26 22:50';
+const BUILD='v78 · 2026-12-26 22:56';
 function $(id){return document.getElementById(id)}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function toast(t,ms){const el=$('toast');el.textContent=t;el.classList.add('show');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('show'),ms||1900)}
