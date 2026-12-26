@@ -1,11 +1,16 @@
-const CACHE = 'cunfang-v31';
+const CACHE = 'cunfang-v32';
 const ASSETS = ['./','./index.html','./manifest.webmanifest','./apple-touch-icon.png','./assets/icon-192.png','./assets/icon-512.png'];
 
 self.addEventListener('install', e=>{
+  self.skipWaiting();                     // 新版本不等旧页面关闭，立刻待命
   e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS)).catch(()=>{}));
 });
 self.addEventListener('activate', e=>{
-  e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))));
+  e.waitUntil((async()=>{
+    const ks = await caches.keys();
+    await Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)));
+    await self.clients.claim();            // 立刻接管现有页面
+  })());
 });
 self.addEventListener('message', e=>{
   const d=e.data||{};
@@ -17,10 +22,10 @@ self.addEventListener('fetch', e=>{
   if(req.method!=='GET')return;
   const url=new URL(req.url);
   if(url.origin!==location.origin)return;
-  // 页面导航：网络优先，但只在成功(2xx)时更新缓存；404/500 或断网一律回落本地壳
+  // 页面导航：网络优先并强制绕过本地 HTTP 缓存，保证推完就能拿到新页面
   if(req.mode==='navigate'){
     e.respondWith(
-      fetch(req).then(r=>{
+      fetch(req,{cache:'reload'}).then(r=>{
         if(r && r.ok){
           const cp=r.clone(); caches.open(CACHE).then(c=>c.put('./index.html',cp)).catch(()=>{});
           return r;
@@ -30,7 +35,6 @@ self.addEventListener('fetch', e=>{
     );
     return;
   }
-  // 其他静态资源：缓存优先
   e.respondWith(
     caches.match(req).then(r=>r||fetch(req).then(res=>{
       const cp=res.clone(); caches.open(CACHE).then(c=>c.put(req,cp)); return res;

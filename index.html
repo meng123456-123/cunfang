@@ -103,7 +103,7 @@ input,select,textarea{-webkit-appearance:none;appearance:none}
 .sect h2 em{font-style:normal;color:var(--sub);font-weight:700;font-size:12px;margin-left:auto}
 .thing{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px dashed var(--line)}
 .thing:last-child{border-bottom:0}
-.thing .nm{flex:1;min-width:0}
+.thing .nm{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center}
 .thing .nm b{display:block;font-size:14.5px;font-weight:700;word-break:break-all}
 .thing .nm span{font-size:11.5px;color:var(--sub);display:block;margin-top:2px}
 .qty{display:flex;align-items:center;gap:2px;flex:none}
@@ -680,7 +680,7 @@ function renderLoc(){
   const body=items.length?items.map(it=>`<div class="thing" id="th_${it.id}" onclick="openItemModal('${l.id}','${it.id}')">
       ${photoBox(it)}
       <div class="nm"><b>${esc(it.name)}</b>
-        <span>${it.note?esc(it.note):'&nbsp;'}</span></div>
+        ${it.note?`<span>${esc(it.note)}</span>`:''}</div>
       <div class="qty" onclick="event.stopPropagation()">
         <button onclick="bumpQty('${l.id}','${it.id}',-1)">−</button>
         <i>${esc(qtyText(it))}</i>
@@ -1319,11 +1319,14 @@ if(!db.cur&&db.locs[0])db.cur=db.locs[0].id;
 /* Service Worker */
 if('serviceWorker' in navigator){
   window.addEventListener('load',()=>{
-    navigator.serviceWorker.register('sw.js').catch(()=>{});
+    navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{r.update().catch(()=>{});}).catch(()=>{});
   });
   navigator.serviceWorker.addEventListener('controllerchange',()=>{
     if(sessionStorage.getItem('cunfang-refreshing'))return;
+    sessionStorage.setItem('cunfang-refreshing','1');
+    location.reload();
   });
+  window.addEventListener('load',()=>{setTimeout(()=>sessionStorage.removeItem('cunfang-refreshing'),4000);});
 }
 </script>
 </body>
