@@ -6,18 +6,18 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="物品存放位置">
-<meta name="theme-color" content="#f2f2f7">
+<meta name="theme-color" content="#e9e9ef">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>物品存放位置</title>
 <style>
 :root{
-  --bg:#f2f2f7; --bg2:#e9e9ef; --card:#ffffff; --text:#1c1c1e; --sub:#8e8e93;
+  --bg:#e9e9ef; --bgmain:#f8f8fa; --bg2:#e4e4ea; --card:#ffffff; --text:#1c1c1e; --sub:#8e8e93;
   --line:#e5e5ea; --red:#007aff; --red2:#0a84ff; --del:#ff3b30; --green:#34c759;
   --shadow:0 4px 16px rgba(0,0,0,.06); --radius:20px;
 }
 @media (prefers-color-scheme:dark){
-  :root{--bg:#000000;--bg2:#1c1c1e;--card:#1c1c1e;--text:#f2f2f7;--sub:#98989d;
+  :root{--bg:#151517;--bgmain:#000000;--bg2:#1c1c1e;--card:#1c1c1e;--text:#f2f2f7;--sub:#98989d;
   --line:#2c2c2e;--red:#0a84ff;--red2:#409cff;--del:#ff453a;--green:#30d158;--shadow:0 6px 20px rgba(0,0,0,.4)}
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -65,9 +65,9 @@ input,select,textarea{-webkit-appearance:none;appearance:none}
 /* 布局 */
 .app{flex:1;display:flex;min-height:0;border-top:1px solid var(--line)}
 .pane{display:flex;flex-direction:column;min-height:0;min-width:0}
-.pane-list{width:320px;border-right:1px solid var(--line);flex:none}
+.pane-list{width:320px;border-right:1px solid var(--line);flex:none;background:var(--bg)}
 @media (min-width:761px) and (max-width:999px){.pane-list{width:236px}}
-.pane-main{flex:1;overflow-y:auto}
+.pane-main{flex:1;overflow-y:auto;background:var(--bgmain)}
 .search{display:flex;align-items:center;gap:8px;margin:10px 12px 6px;padding:9px 12px;background:var(--card);border:1px solid var(--line);border-radius:13px}
 .search span{font-size:14px;color:var(--sub)}
 .search input{border:0;outline:none;background:none;flex:1;font-size:14px;min-width:0}
@@ -173,7 +173,7 @@ input,select,textarea{-webkit-appearance:none;appearance:none}
 .bktip .go{margin-left:auto;flex:none;background:none;border:0;padding:2px 2px;color:var(--red);font-size:12px;font-weight:800}
 .bktip .x{flex:none;background:none;border:0;padding:0 1px;color:#b0b0b6;font-size:15px;line-height:1}
 @media (min-width:761px){
-  .listfoot{display:flex;align-items:center;gap:6px;padding:10px 12px;border-top:1px solid var(--line);background:var(--card);flex:none}
+  .listfoot{display:flex;align-items:center;gap:6px;padding:10px 12px;border-top:1px solid var(--line);background:var(--bg);flex:none}
   .listfoot .btn.primary{flex:1;padding:10px 12px;font-size:14px}
   .listfoot .setbtn{display:grid}
 }
@@ -572,7 +572,7 @@ function snapConfirm(i){
 }
 
 function uid(){return 'x'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
-const BUILD='v72 · 2026-12-26 22:16';
+const BUILD='v73 · 2026-12-26 22:24';
 function $(id){return document.getElementById(id)}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function toast(t,ms){const el=$('toast');el.textContent=t;el.classList.add('show');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('show'),ms||1900)}
