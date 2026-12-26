@@ -109,17 +109,17 @@ input,select,textarea{-webkit-appearance:none;appearance:none}
 #sortLine{position:absolute;left:0;right:0;height:2px;border-radius:2px;background:var(--red2);pointer-events:none;opacity:0;z-index:8;transition:top .1s ease,opacity .1s ease}
 .sect h2{margin:0 0 6px;font-size:13px;font-weight:800;color:var(--sub);letter-spacing:1px;display:flex;align-items:center;gap:8px}
 .sect h2 em{font-style:normal;color:var(--sub);font-weight:700;font-size:12px;margin-left:auto}
-.thing{display:flex;align-items:center;gap:10px;padding:11px 13px;margin-bottom:10px;background:var(--card);border-radius:16px;box-shadow:0 2px 10px rgba(120,70,40,.055);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.thing{display:flex;align-items:center;gap:9px;padding:8px 12px;margin-bottom:10px;background:var(--card);border-radius:16px;box-shadow:0 2px 10px rgba(120,70,40,.055);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .thing:last-child{margin-bottom:0}
 .thing .nm{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center}
-.thing .nm b{display:block;font-size:14.5px;font-weight:700;word-break:break-all}
-.thing .nm span{font-size:11.5px;color:var(--sub);display:block;margin-top:2px}
+.thing .nm b{display:block;font-size:14px;font-weight:700;word-break:break-all}
+.thing .nm span{font-size:11px;color:var(--sub);display:block;margin-top:1px;line-height:1.25}
 .qty{display:flex;align-items:center;gap:2px;flex:none}
 .qty button{width:27px;height:27px;border-radius:9px;background:var(--bg2);color:var(--sub);font-weight:800;font-size:15px;display:grid;place-items:center}
 .qty button:active{transform:scale(.94)}
 .qty i{font-style:normal;min-width:34px;text-align:center;font-weight:800;font-size:13.5px;color:var(--red);font-variant-numeric:tabular-nums}
 .thing.flash{background:rgba(226,80,58,.10);border-radius:12px;padding-left:8px;padding-right:8px}
-.ph{width:46px;height:46px;border-radius:12px;background:var(--bg2) center/cover no-repeat;display:grid;place-items:center;font-size:20px;flex:none;overflow:hidden}
+.ph{width:40px;height:40px;border-radius:11px;background:var(--bg2) center/cover no-repeat;display:grid;place-items:center;font-size:20px;flex:none;overflow:hidden}
 .ph span{line-height:1}
 .ph.has span{display:none}
 .ph.sm{width:38px;height:38px;border-radius:11px;font-size:17px}
@@ -703,7 +703,7 @@ function renderLoc(){
     <div class="dhead">
       <div style="flex:1;min-width:0">
         <h1>${icVal(l.emoji)} ${esc(l.name)}</h1>
-        <div class="sub">${esc(l.note||'没写细位置')} · ${items.length} 样东西</div>
+        <div class="sub">${esc(l.note||'没写细位置')}</div>
       </div>
       <div class="dtools">
         <button class="btn primary" onclick="openItemModal('${l.id}')">＋ 加东西</button>
@@ -731,6 +731,7 @@ function bindSort(){
     row.addEventListener('contextmenu',e=>{ e.preventDefault(); return false; });
     row.addEventListener('pointerdown',ev=>{
       if(ev.button>0)return;
+      if(ev.pointerType==='touch')return;   // 触摸走下面的 touch 分支，避免被 iOS 滚动手势打断
       if(ev.target.closest('.qty'))return;
       const x0=ev.clientX, y0=ev.clientY;
       let started=false;
@@ -753,6 +754,32 @@ function bindSort(){
       window.addEventListener('pointerup',up);
       window.addEventListener('pointercancel',up);
     });
+
+    /* 触摸（手机 / iPad）：直接用 touch 事件，斜着拖不会被滚动手势抢走 */
+    row.addEventListener('touchstart',ev=>{
+      if(ev.touches.length>1)return;
+      const t0=ev.touches[0], x0=t0.clientX, y0=t0.clientY;
+      let started=false;
+      const hold=setTimeout(()=>{ started=true; startSort(row,sec,y0,x0); },340);
+      const mv=e2=>{
+        const t=e2.touches[0]; if(!t)return;
+        if(!started){
+          if(Math.abs(t.clientY-y0)>14||Math.abs(t.clientX-x0)>14){ clearTimeout(hold); off(); }
+          return;
+        }
+        if(e2.cancelable)e2.preventDefault();
+        dragTo(t.clientY,t.clientX);
+      };
+      const up=()=>{ clearTimeout(hold); off(); if(started)endSort(); };
+      const off=()=>{
+        row.removeEventListener('touchmove',mv);
+        row.removeEventListener('touchend',up);
+        row.removeEventListener('touchcancel',up);
+      };
+      row.addEventListener('touchmove',mv,{passive:false});
+      row.addEventListener('touchend',up);
+      row.addEventListener('touchcancel',up);
+    },{passive:true});
   });
 }
 
@@ -769,8 +796,10 @@ function startSort(row,sec,y,x){
   const line=null;
   const tm=e2=>{ if(e2.cancelable)e2.preventDefault(); };
   document.addEventListener('touchmove',tm,{passive:false});
+  const pmEl=document.getElementById('paneMain');
   SORT={row,sec,rows,from:rows.indexOf(row),idx:rows.indexOf(row),
-        startY:y,startX:(x==null?0:x),lastY:y,lastX:(x==null?0:x),pos,line,tm,twoCol,scrollRaf:0};
+        startY:y,startX:(x==null?0:x),lastY:y,lastX:(x==null?0:x),pos,line,tm,twoCol,scrollRaf:0,
+        pm:pmEl,pm0:pmEl?pmEl.scrollTop:0};
   row.classList.add('draging');
   row.style.transition='none';
   rows.forEach(r=>{ if(r!==row) r.style.transition='transform .2s cubic-bezier(.22,1,.36,1)'; });
@@ -783,7 +812,8 @@ function dragTo(y,x){
   SORT.lastY=y;
   if(x!=null)SORT.lastX=x;
   SORT.row.style.transform='translate('+(SORT.lastX-SORT.startX)+'px,'+(y-SORT.startY)+'px) scale(1.02)';
-  const yDoc=y+window.scrollY, xDoc=SORT.lastX+window.scrollX;
+  const sc=(SORT.pm?SORT.pm.scrollTop-SORT.pm0:0);
+  const yDoc=y+window.scrollY+sc, xDoc=SORT.lastX+window.scrollX;
   const pos=SORT.pos;
   let idx;
   if(SORT.twoCol){
@@ -861,7 +891,7 @@ function loopScroll(){
   const h=window.innerHeight, y=SORT.lastY;
   let d=0;
   if(y<h*0.16)d=-9; else if(y>h*0.84)d=9;
-  if(d){ window.scrollBy(0,d); dragTo(y); }
+  if(d){ if(SORT.pm&&SORT.pm.scrollHeight>SORT.pm.clientHeight) SORT.pm.scrollTop+=d; else window.scrollBy(0,d); dragTo(y); }
   SORT.scrollRaf=requestAnimationFrame(loopScroll);
 }
 
