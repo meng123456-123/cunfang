@@ -1256,6 +1256,8 @@ function refreshApp(){
   if(mask)mask.classList.add('show');
   toast('正在刷新…',1200);
   sessionStorage.setItem('cunfang-refreshing','1');
+  // 顺手把后台脚本也更新掉，保证这一下刷新拿到的就是最新版本
+  try{ navigator.serviceWorker.getRegistration().then(r=>r&&r.update()).catch(()=>{}); }catch(e){}
   const url=location.pathname+'?t='+Date.now();
   setTimeout(()=>{ location.href=url; },320);
   // 万一没跳成，6 秒后自己把遮罩收掉，不会一直卡着
