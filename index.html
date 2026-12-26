@@ -6,19 +6,19 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="物品存放位置">
-<meta name="theme-color" content="#fdf8f5">
+<meta name="theme-color" content="#f2f2f7">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>物品存放位置</title>
 <style>
 :root{
-  --bg:#fdf8f5; --bg2:#f7efe9; --card:#ffffff; --text:#2b2320; --sub:#8a7a70;
-  --line:#f0e4dc; --red:#e2503a; --red2:#ff8155; --green:#3aa76d;
-  --shadow:0 6px 20px rgba(120,70,40,.08); --radius:20px;
+  --bg:#f2f2f7; --bg2:#e9e9ef; --card:#ffffff; --text:#1c1c1e; --sub:#8e8e93;
+  --line:#e5e5ea; --red:#e2503a; --red2:#ff8155; --green:#3aa76d;
+  --shadow:0 4px 16px rgba(0,0,0,.06); --radius:20px;
 }
 @media (prefers-color-scheme:dark){
-  :root{--bg:#17130f;--bg2:#1f1a16;--card:#241d18;--text:#f6efe9;--sub:#a6968b;
-  --line:#3a2e26;--red:#ff6a52;--red2:#ff8a63;--green:#4dc98a;--shadow:0 6px 20px rgba(0,0,0,.28)}
+  :root{--bg:#000000;--bg2:#1c1c1e;--card:#1c1c1e;--text:#f2f2f7;--sub:#98989d;
+  --line:#2c2c2e;--red:#ff6a52;--red2:#ff8a63;--green:#4dc98a;--shadow:0 6px 20px rgba(0,0,0,.4)}
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden}
@@ -53,9 +53,9 @@ input,select,textarea{-webkit-appearance:none;appearance:none}
 .search .ic{width:17px;height:17px}
 .item .em .ic{width:20px;height:20px;color:#d4694b}
 .item .tx span .ic{display:inline-block;width:12px;height:12px;vertical-align:-2px;stroke-width:2;opacity:.85}
-.empty .big .ic{width:40px;height:40px;margin:0 auto 8px;stroke-width:1.4;color:#dcc6b7}
+.empty .big .ic{width:40px;height:40px;margin:0 auto 8px;stroke-width:1.4;color:#c7c7cc}
 .dhead h1 .ic{display:inline-block;width:23px;height:23px;vertical-align:-4px;color:#d4694b}
-.ph svg{width:20px;height:20px;color:#cdb2a2}
+.ph svg{width:20px;height:20px;color:#c7c7cc}
 .ph.sm svg{width:17px;height:17px}
 .bottomnav button i .ic{width:21px;height:21px}
 .emopick button .ic{width:18px;height:18px;color:var(--sub)}
@@ -132,7 +132,7 @@ input,select,textarea{-webkit-appearance:none;appearance:none}
 #sortLine{position:absolute;left:0;right:0;height:2px;border-radius:2px;background:var(--red2);pointer-events:none;opacity:0;z-index:8;transition:top .1s ease,opacity .1s ease}
 .sect h2{margin:0 0 6px;font-size:13px;font-weight:800;color:var(--sub);letter-spacing:1px;display:flex;align-items:center;gap:8px}
 .sect h2 em{font-style:normal;color:var(--sub);font-weight:700;font-size:12px;margin-left:auto}
-.thing{display:flex;align-items:center;gap:9px;padding:8px 12px;margin-bottom:10px;background:var(--card);border-radius:16px;box-shadow:0 2px 10px rgba(120,70,40,.055);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;border:1px solid #f2e5dc;box-shadow:0 1px 3px rgba(120,70,40,.05)}
+.thing{display:flex;align-items:center;gap:9px;padding:8px 12px;margin-bottom:10px;background:var(--card);border-radius:16px;box-shadow:0 2px 10px rgba(120,70,40,.055);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;border:1px solid #ebebf0;box-shadow:0 1px 3px rgba(0,0,0,.04)}
 .thing:last-child{margin-bottom:0}
 .thing .nm{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center}
 .thing .nm b{display:block;font-size:14px;font-weight:700;word-break:break-all}
@@ -572,7 +572,7 @@ function snapConfirm(i){
 }
 
 function uid(){return 'x'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
-const BUILD='v70 · 2026-12-26 22:02';
+const BUILD='v71 · 2026-12-26 22:08';
 function $(id){return document.getElementById(id)}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function toast(t,ms){const el=$('toast');el.textContent=t;el.classList.add('show');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('show'),ms||1900)}
