@@ -983,9 +983,9 @@ async function idbDel(k){
     });
   }catch(e){ return false; }
 }
-/* 只求看得清：长边 520px、JPEG 0.72 */
+/* 长边 800px、JPEG 0.82：缩略图看得清，一张约 100KB */
 function compressImg(file,maxSide,quality){
-  maxSide=maxSide||520; quality=quality||0.72;
+  maxSide=maxSide||800; quality=quality||0.82;
   return new Promise((res,rej)=>{
     const url=URL.createObjectURL(file);
     const img=new Image();
@@ -1081,7 +1081,7 @@ function pickPhoto(){
     let blob=null;
     try{
       toast('正在压一下照片…',1800);
-      blob=await compressImg(f,520,0.72);
+      blob=await compressImg(f,800,0.82);
     }catch(e){
       blob=f;                   // 压不动就先拿原图顶上，别直接失败
     }
