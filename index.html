@@ -70,6 +70,10 @@ input,select,textarea{-webkit-appearance:none;appearance:none}
 .search{display:flex;align-items:center;gap:8px;margin:10px 12px 6px;padding:9px 12px;background:var(--card);border:1px solid var(--line);border-radius:13px}
 .search span{font-size:14px;color:var(--sub)}
 .search input{border:0;outline:none;background:none;flex:1;font-size:14px;min-width:0}
+.search .clr{display:none;width:18px;height:18px;padding:0;border:0;border-radius:50%;background:var(--bg2);color:var(--sub);flex:none;place-items:center;-webkit-tap-highlight-color:transparent}
+.search .clr.on{display:grid}
+.search .clr:active{background:var(--line)}
+.search .clr svg{width:9px;height:9px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;display:block}
 .list-head{display:flex;align-items:center;gap:8px;padding:6px 14px 4px;font-size:11.5px;color:var(--sub);font-weight:700;letter-spacing:.6px}
 .list-body{flex:1;overflow-y:auto;padding:2px 10px 24px}
 
@@ -217,7 +221,7 @@ textarea.field{resize:vertical;min-height:64px;line-height:1.6}
 
 <div class="app">
   <aside class="pane pane-list">
-    <div class="search"><span><svg class="ic" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.6"/><path d="M16 16l4.2 4.2"/></svg></span><input id="searchInput" placeholder="搜东西，或搜位置" oninput="renderList()"></div>
+    <div class="search"><span><svg class="ic" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.6"/><path d="M16 16l4.2 4.2"/></svg></span><input id="searchInput" placeholder="搜东西，或搜位置" oninput="renderList()"><button class="clr" id="searchClear" type="button" aria-label="清空搜索" onclick="clearSearch()"><svg viewBox="0 0 24 24"><path d="M5.5 5.5l13 13M18.5 5.5l-13 13"/></svg></button></div>
     <div class="bktip" id="bkTip"></div>
     <div class="list-head" id="listHead"></div>
     <div class="list-body" id="listBody"></div>
@@ -564,9 +568,21 @@ function renderBackupTip(){
 }
 function muteBackupTip(){bkTipMuted=true; renderBackupTip();}
 
+function syncSearchClear(){
+  const i=$('searchInput'), b=$('searchClear');
+  if(b)b.classList.toggle('on', !!i.value);
+}
+function clearSearch(){
+  const i=$('searchInput');
+  i.value='';
+  syncSearchClear();
+  renderList();
+  i.blur();            /* 顺手把键盘收起来，直接看到全部位置 */
+}
 function renderList(){
   renderBackupTip();
   db.q=$('searchInput').value||'';
+  syncSearchClear();
   const q=db.q.trim().toLowerCase();
   const el=$('listBody');
   const head=$('listHead');
