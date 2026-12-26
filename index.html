@@ -104,7 +104,7 @@ input,select,textarea{-webkit-appearance:none;appearance:none}
   .things{display:grid;grid-template-columns:1fr 1fr;column-gap:14px;row-gap:12px;align-items:start}
   .things>.thing{margin-bottom:0}
 }
-.thing.draging{box-shadow:0 16px 34px rgba(120,70,40,.22);position:relative;z-index:6}
+.thing.draging{box-shadow:0 18px 36px rgba(120,70,40,.24);position:relative;z-index:6;transform-origin:center;background:var(--card)}
 .dhead{position:relative;z-index:7}
 #sortLine{position:absolute;left:0;right:0;height:2px;border-radius:2px;background:var(--red2);pointer-events:none;opacity:0;z-index:8;transition:top .1s ease,opacity .1s ease}
 .sect h2{margin:0 0 6px;font-size:13px;font-weight:800;color:var(--sub);letter-spacing:1px;display:flex;align-items:center;gap:8px}
@@ -728,15 +728,16 @@ function bindSort(){
     if(sortSuppress){ sortSuppress=false; e.stopPropagation(); e.preventDefault(); }
   },true);
   sec.querySelectorAll('.thing').forEach(row=>{
+    row.addEventListener('contextmenu',e=>{ e.preventDefault(); return false; });
     row.addEventListener('pointerdown',ev=>{
       if(ev.button>0)return;
       if(ev.target.closest('.qty'))return;
       const x0=ev.clientX, y0=ev.clientY;
       let started=false;
-      const hold=setTimeout(()=>{ started=true; startSort(row,sec,y0,x0); },420);
+      const hold=setTimeout(()=>{ started=true; startSort(row,sec,y0,x0); },340);
       const mv=e2=>{
         if(!started){
-          if(Math.abs(e2.clientY-y0)>9||Math.abs(e2.clientX-x0)>9){ clearTimeout(hold); off(); }
+          if(Math.abs(e2.clientY-y0)>14||Math.abs(e2.clientX-x0)>14){ clearTimeout(hold); off(); }
           return;
         }
         if(e2.cancelable)e2.preventDefault();
@@ -754,6 +755,9 @@ function bindSort(){
     });
   });
 }
+
+/* 拖动中也不许系统弹菜单 */
+document.addEventListener('contextmenu',e=>{ if(SORT)e.preventDefault(); },{passive:false});
 
 function startSort(row,sec,y,x){
   const rows=[...sec.querySelectorAll('.thing')];
@@ -841,8 +845,6 @@ function endSort(){
     const it=l.items.splice(from,1)[0];
     l.items.splice(idx>from?idx-1:idx,0,it);
     saveDB(); renderMain();
-  }else{
-    renderMain();
   }
   window.scrollTo(0,sy);
   if(pm)pm.scrollTop=pmTop;
