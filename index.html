@@ -98,7 +98,7 @@ input,select,textarea{-webkit-appearance:none;appearance:none}
 .dhead h1{margin:0;font-size:24px;font-weight:850;letter-spacing:.4px;word-break:break-all}
 .dhead .sub{font-size:12.5px;color:var(--sub);margin-top:5px}
 .dtools{display:flex;gap:7px;margin-left:auto;flex:none}
-.sect{background:var(--card);border-radius:18px;box-shadow:var(--shadow);padding:14px 14px 8px;margin-top:14px}
+.sect{background:var(--card);border-radius:18px;box-shadow:var(--shadow);padding:6px 14px 8px;margin-top:14px}
 .sect h2{margin:0 0 6px;font-size:13px;font-weight:800;color:var(--sub);letter-spacing:1px;display:flex;align-items:center;gap:8px}
 .sect h2 em{font-style:normal;color:var(--sub);font-weight:700;font-size:12px;margin-left:auto}
 .thing{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px dashed var(--line)}
@@ -208,7 +208,7 @@ textarea.field{resize:vertical;min-height:64px;line-height:1.6}
   .detail{padding:12px 14px 30px}
   .back-btn{display:flex}
   .grid2{grid-template-columns:1fr}
-  .sect{padding:13px 12px 6px}
+  .sect{padding:5px 12px 6px}
 }
 </style>
 </head>
@@ -680,7 +680,7 @@ function renderLoc(){
   const body=items.length?items.map(it=>`<div class="thing" id="th_${it.id}" onclick="openItemModal('${l.id}','${it.id}')">
       ${photoBox(it)}
       <div class="nm"><b>${esc(it.name)}</b>
-        <span>${it.note?esc(it.note)+' · ':''}${daysAgo(it.addedAt)}</span></div>
+        <span>${[it.note?esc(it.note):'', daysAgo(it.addedAt)].filter(Boolean).join(' · ')}</span></div>
       <div class="qty" onclick="event.stopPropagation()">
         <button onclick="bumpQty('${l.id}','${it.id}',-1)">−</button>
         <i>${esc(qtyText(it))}</i>
@@ -701,7 +701,6 @@ function renderLoc(){
       </div>
     </div>
     <div class="sect">
-      <h2>这里放着 <em>${items.length} 样</em></h2>
       ${body}
     </div>
   </div>`;
