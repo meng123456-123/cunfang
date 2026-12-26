@@ -66,6 +66,7 @@ input,select,textarea{-webkit-appearance:none;appearance:none}
 .app{flex:1;display:flex;min-height:0;border-top:1px solid var(--line)}
 .pane{display:flex;flex-direction:column;min-height:0;min-width:0}
 .pane-list{width:320px;border-right:1px solid var(--line);flex:none}
+@media (min-width:761px) and (max-width:999px){.pane-list{width:236px}}
 .pane-main{flex:1;overflow-y:auto}
 .search{display:flex;align-items:center;gap:8px;margin:10px 12px 6px;padding:9px 12px;background:var(--card);border:1px solid var(--line);border-radius:13px}
 .search span{font-size:14px;color:var(--sub)}
@@ -102,7 +103,7 @@ input,select,textarea{-webkit-appearance:none;appearance:none}
 .dhead .sub{font-size:12.5px;color:var(--sub);margin-top:0;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dtools{display:flex;gap:7px;margin-left:auto;flex:none}
 .sect{position:relative;margin-top:14px}
-@media (min-width:1000px){
+@media (min-width:800px){
   .things{display:grid;grid-template-columns:1fr 1fr;column-gap:14px;row-gap:12px;align-items:start}
   .things>.thing{margin-bottom:0}
 }
@@ -794,7 +795,7 @@ function startSort(row,sec,y,x){
   const sy=window.scrollY, sx=window.scrollX;
   const pos=rows.map(r=>{const b=r.getBoundingClientRect();
     return {top:b.top+sy,h:b.height,left:b.left+sx,w:b.width};});
-  const twoCol=window.innerWidth>=1000;
+  const twoCol=window.innerWidth>=800;
   const line=null;
   const tm=e2=>{ if(e2.cancelable)e2.preventDefault(); };
   document.addEventListener('touchmove',tm,{passive:false});
