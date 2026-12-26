@@ -110,10 +110,16 @@ input,select,textarea{-webkit-appearance:none;appearance:none}
   .things{display:grid;grid-template-columns:1fr 1fr;column-gap:14px;row-gap:12px;align-items:start}
   .things>.thing{margin-bottom:0}
 }
+@container (min-width:760px){
+  .things{grid-template-columns:1fr 1fr 1fr}
+}
 @supports not (container-type:inline-size){
   @media (min-width:800px){
     .things{display:grid;grid-template-columns:1fr 1fr;column-gap:14px;row-gap:12px;align-items:start}
     .things>.thing{margin-bottom:0}
+  }
+  @media (min-width:1080px){
+    .things{grid-template-columns:1fr 1fr 1fr}
   }
 }
 .thing.hit{position:relative}
@@ -124,7 +130,7 @@ input,select,textarea{-webkit-appearance:none;appearance:none}
 #sortLine{position:absolute;left:0;right:0;height:2px;border-radius:2px;background:var(--red2);pointer-events:none;opacity:0;z-index:8;transition:top .1s ease,opacity .1s ease}
 .sect h2{margin:0 0 6px;font-size:13px;font-weight:800;color:var(--sub);letter-spacing:1px;display:flex;align-items:center;gap:8px}
 .sect h2 em{font-style:normal;color:var(--sub);font-weight:700;font-size:12px;margin-left:auto}
-.thing{display:flex;align-items:center;gap:9px;padding:8px 12px;margin-bottom:10px;background:var(--card);border-radius:16px;box-shadow:0 2px 10px rgba(120,70,40,.055);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.thing{display:flex;align-items:center;gap:9px;padding:8px 12px;margin-bottom:10px;background:var(--card);border-radius:16px;box-shadow:0 2px 10px rgba(120,70,40,.055);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;border:1px solid #f2e5dc;box-shadow:0 1px 3px rgba(120,70,40,.05)}
 .thing:last-child{margin-bottom:0}
 .thing .nm{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center}
 .thing .nm b{display:block;font-size:14px;font-weight:700;word-break:break-all}
@@ -569,7 +575,7 @@ function snapConfirm(i){
 }
 
 function uid(){return 'x'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
-const BUILD='v64 · 2026-12-26 21:20';
+const BUILD='v65 · 2026-12-26 21:28';
 function $(id){return document.getElementById(id)}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function toast(t,ms){const el=$('toast');el.textContent=t;el.classList.add('show');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('show'),ms||1900)}
@@ -767,7 +773,6 @@ function renderLoc(){
       ${photoBox(it)}
       <div class="nm"><b>${esc(it.name)}</b>
         ${it.note?`<span>${esc(it.note)}</span>`:''}</div>
-      <div class="qty"><i>${esc(qtyText(it))}</i></div>
     </div>`;}).join(''):'<div class="empty" style="padding:26px 10px"><span class="big"><svg class="ic" viewBox="0 0 24 24">'+IC.basket+'</svg></span>这个位置还空着<br><span style="font-size:12.5px">点右上「＋ 加东西」</span></div>';
 
   el.innerHTML=`<div class="detail">
@@ -908,11 +913,11 @@ function dragTo(y,x){
 function hitCell(xDoc,yDoc){
   const pos=SORT.pos, n=pos.length;
   const lefts=[...new Set(pos.map(p=>Math.round(p.left)))].sort((a,b)=>a-b);
-  const twoCol=lefts.length>1;
+  const nCol=lefts.length;
   let col=0;
-  if(twoCol){
-    const lb=lefts[0]+pos[0].w, lt=lefts.length>1?lefts[1]:lb;   // 左列右边界、右列左边界
-    col = xDoc < (lb+lt)/2 ? 0 : 1;
+  if(nCol>1){                                  /* 按列中心最近判定，几列都适用 */
+    const w=pos[0].w; let bd=1e9;
+    lefts.forEach((L,i)=>{ const d=Math.abs(xDoc-(L+w/2)); if(d<bd){ bd=d; col=i; } });
   }
   const rowsY=[];
   pos.forEach(p=>{ const c=p.top+p.h/2;
@@ -920,7 +925,7 @@ function hitCell(xDoc,yDoc){
   rowsY.sort((a,b)=>a-b);
   let r=0,bd=1e9;
   rowsY.forEach((c,i)=>{ const d=Math.abs(yDoc-c); if(d<bd){ bd=d; r=i; } });
-  const cols = twoCol?2:1;
+  const cols = Math.max(1,nCol);
   return Math.max(0,Math.min(r*cols+col, n-1));
 }
 
