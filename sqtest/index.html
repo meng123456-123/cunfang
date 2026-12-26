@@ -1,0 +1,70 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>圆角对照</title>
+<style>
+:root{--bgmain:#f4f4f7;--card:#fff;--txt:#1c1c1e;--sub:#8e8e93}
+body{margin:0;background:var(--bgmain);color:var(--txt);font:15px/1.6 -apple-system,"PingFang SC",sans-serif;padding:22px 18px 120px;-webkit-text-size-adjust:100%}
+h1{font-size:19px;margin:0 0 4px}
+p.sub{font-size:13px;color:var(--sub);margin:0 0 8px;line-height:1.7}
+.lab{font-size:12.5px;color:var(--sub);font-weight:600;margin:26px 0 9px}
+.card{display:flex;align-items:center;gap:10px;padding:9px 13px;background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.05)}
+.card.round{border-radius:18px;border:0.5px solid #d9d9e0}
+.card.sq{border-radius:18px;box-shadow:inset 0 0 0 0.5px #d9d9e0;
+  -webkit-mask-image:url(c18-tl.svg),url(c18-tr.svg),url(c18-bl.svg),url(c18-br.svg),linear-gradient(#000,#000),linear-gradient(#000,#000);
+  -webkit-mask-position:0 0,100% 0,0 100%,100% 100%,center,center;
+  -webkit-mask-size:18px 18px,18px 18px,18px 18px,18px 18px,calc(100% - 36px) 100%,100% calc(100% - 36px);
+  -webkit-mask-repeat:no-repeat}
+.ph{width:40px;height:40px;background:#e1e1e8;flex:none;border-radius:11px}
+.ph.sq{border-radius:11px;
+  -webkit-mask-image:url(c11-tl.svg),url(c11-tr.svg),url(c11-bl.svg),url(c11-br.svg),linear-gradient(#000,#000),linear-gradient(#000,#000);
+  -webkit-mask-position:0 0,100% 0,0 100%,100% 100%,center,center;
+  -webkit-mask-size:11px 11px,11px 11px,11px 11px,11px 11px,calc(100% - 22px) 100%,100% calc(100% - 22px);
+  -webkit-mask-repeat:no-repeat}
+.tx b{display:block;font-size:14.5px;font-weight:600;line-height:1.4}
+.tx span{font-size:12px;color:var(--sub)}
+.btn{display:inline-block;background:#007aff;color:#fff;font-size:14px;font-weight:700;padding:10px 16px;border-radius:12px;margin:0 10px 12px 0}
+.btn.sq{border-radius:12px;
+  -webkit-mask-image:url(c12-tl.svg),url(c12-tr.svg),url(c12-bl.svg),url(c12-br.svg),linear-gradient(#000,#000),linear-gradient(#000,#000);
+  -webkit-mask-position:0 0,100% 0,0 100%,100% 100%,center,center;
+  -webkit-mask-size:12px 12px,12px 12px,12px 12px,12px 12px,calc(100% - 24px) 100%,100% calc(100% - 24px);
+  -webkit-mask-repeat:no-repeat}
+.searchbox{background:var(--card);color:var(--sub);font-size:14px;padding:10px 13px;margin-bottom:12px;border-radius:13px;border:0.5px solid #d9d9e0}
+.searchbox.sq{border:0;box-shadow:inset 0 0 0 0.5px #d9d9e0;
+  -webkit-mask-image:url(c13-tl.svg),url(c13-tr.svg),url(c13-bl.svg),url(c13-br.svg),linear-gradient(#000,#000),linear-gradient(#000,#000);
+  -webkit-mask-position:0 0,100% 0,0 100%,100% 100%,center,center;
+  -webkit-mask-size:13px 13px,13px 13px,13px 13px,13px 13px,calc(100% - 26px) 100%,100% calc(100% - 26px);
+  -webkit-mask-repeat:no-repeat}
+#diag{position:fixed;left:0;right:0;bottom:0;background:#1c1c1e;color:#fff;font:11.5px/1.65 ui-monospace,monospace;padding:9px 14px calc(9px + env(safe-area-inset-bottom));white-space:pre-wrap}
+</style></head><body>
+<h1>圆角对照</h1>
+<p class="sub">A 是现在主页的普通圆弧，B 是用 SVG 遮罩硬做的连续曲率。麻烦重点看两张卡的左上角。</p>
+
+<div class="lab">A · 普通圆弧</div>
+<div class="card round"><div class="ph"></div><div class="tx"><b>小螺丝刀+手机卡针</b><span>主板盒子</span></div></div>
+
+<div class="lab">B · SVG 连续曲率</div>
+<div class="card sq"><div class="ph sq"></div><div class="tx"><b>小螺丝刀+手机卡针</b><span>主板盒子</span></div></div>
+
+<div class="lab">搜索框 · 上 A　下 B</div>
+<div class="searchbox">搜东西，或搜位置</div>
+<div class="searchbox sq">搜东西，或搜位置</div>
+
+<div class="lab">按钮 · 左 A　右 B</div>
+<div><span class="btn">＋ 位置</span><span class="btn sq">＋ 位置</span></div>
+
+<div id="diag">检测中…</div>
+<script>
+window.addEventListener('load',function(){
+  var el=document.querySelector('.card.sq'), cs=getComputedStyle(el);
+  var mi=cs.webkitMaskImage||cs.maskImage||'';
+  var ua=navigator.userAgent;
+  var ver=(ua.match(/Version\/[\d.]+/)||['?'])[0];
+  var os=(ua.match(/OS [\d_]+/)||['OS ?'])[0].replace(/_/g,'.');
+  var w=el.getBoundingClientRect().width|0, h=el.getBoundingClientRect().height|0;
+  document.getElementById('diag').textContent =
+    ver+'  '+os+'  卡片 '+w+'x'+h+'\n'+
+    '遮罩层数: '+(mi.split('url(').length-1)+' 张图\n'+
+    '遮罩样式: '+(mi?mi.slice(0,60)+'…':'读不到（不支持）');
+});
+</script>
+</body></html>
