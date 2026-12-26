@@ -12,7 +12,7 @@
 <title>物品存放位置</title>
 <style>
 :root{
-  --bg:#e9e9ef; --bgmain:#f8f8fa; --bg2:#e4e4ea; --card:#ffffff; --text:#1c1c1e; --sub:#8e8e93;
+  --bg:#e9e9ef; --bgmain:#fbfbfd; --bg2:#e4e4ea; --card:#ffffff; --text:#1c1c1e; --sub:#8e8e93;
   --line:#e5e5ea; --red:#007aff; --red2:#0a84ff; --del:#ff3b30; --green:#34c759;
   --shadow:0 4px 16px rgba(0,0,0,.06); --radius:20px;
 }
@@ -572,7 +572,7 @@ function snapConfirm(i){
 }
 
 function uid(){return 'x'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
-const BUILD='v73 · 2026-12-26 22:24';
+const BUILD='v74 · 2026-12-26 22:31';
 function $(id){return document.getElementById(id)}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function toast(t,ms){const el=$('toast');el.textContent=t;el.classList.add('show');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('show'),ms||1900)}
