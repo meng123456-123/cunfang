@@ -1260,6 +1260,8 @@ function refreshApp(){
   try{ navigator.serviceWorker.getRegistration().then(r=>r&&r.update()).catch(()=>{}); }catch(e){}
   const url=location.pathname+'?t='+Date.now();
   setTimeout(()=>{ location.href=url; },320);
+  // 回来之后把地址洗回干净的，免得带一长串时间戳
+  setTimeout(()=>{ try{ if(location.search.indexOf('t=')>-1) history.replaceState(null,'',location.pathname); }catch(e){} },5000);
   // 万一没跳成，6 秒后自己把遮罩收掉，不会一直卡着
   setTimeout(()=>{ if(mask)mask.classList.remove('show'); },6000);
 }
