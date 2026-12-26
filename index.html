@@ -754,12 +754,16 @@ function renderLoc(){
     return;
   }
   const items=l.items;
-  const body=items.length?items.map(it=>`<div class="thing" id="th_${it.id}" onclick="openItemModal('${l.id}','${it.id}')">
+  const _q=($('searchInput').value||'').trim().toLowerCase();       /* 搜索中：渲染时就带高亮，重绘也不会掉 */
+  const _inLoc=_q?((l.name+' '+(l.note||'')).toLowerCase().includes(_q)):false;
+  const body=items.length?items.map(it=>{
+    const _hit=_q&&(_inLoc||(it.name+' '+(it.note||'')+' '+(it.unit||'')).toLowerCase().includes(_q));
+    return `<div class="thing${_hit?' hit':''}" id="th_${it.id}" onclick="openItemModal('${l.id}','${it.id}')">
       ${photoBox(it)}
       <div class="nm"><b>${esc(it.name)}</b>
         ${it.note?`<span>${esc(it.note)}</span>`:''}</div>
       <div class="qty"><i>${esc(qtyText(it))}</i></div>
-    </div>`).join(''):'<div class="empty" style="padding:26px 10px"><span class="big"><svg class="ic" viewBox="0 0 24 24">'+IC.basket+'</svg></span>这个位置还空着<br><span style="font-size:12.5px">点右上「＋ 加东西」</span></div>';
+    </div>`;}).join(''):'<div class="empty" style="padding:26px 10px"><span class="big"><svg class="ic" viewBox="0 0 24 24">'+IC.basket+'</svg></span>这个位置还空着<br><span style="font-size:12.5px">点右上「＋ 加东西」</span></div>';
 
   el.innerHTML=`<div class="detail">
     <button class="back-btn" onclick="closeDetailOnPhone()">‹ 全部位置</button>
