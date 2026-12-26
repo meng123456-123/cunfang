@@ -82,6 +82,8 @@ input,select,textarea{-webkit-appearance:none;appearance:none}
 .itemwrap{position:relative;border-radius:14px;overflow:hidden;margin-bottom:4px;touch-action:pan-y}
 .item{display:flex;gap:10px;padding:11px 10px;border-radius:14px;align-items:center;position:relative;z-index:2;background:var(--bg)}
 .item.on{background:var(--card);box-shadow:var(--shadow)}
+/* 平时选中一个位置：白底 + 最左一根橙色短竖线，别让白底孤零零的 */
+#listBody .itemwrap .item.on:not([data-loc])::before{content:"";position:absolute;left:0;top:9px;bottom:9px;width:3.5px;border-radius:0 3px 3px 0;background:var(--red2)}
 /* 搜索时当前打开的那一条：白底 + 一圈橙色描边（用伪元素画，任何浏览器都稳），跟右侧命中的橙框呼应 */
 #listBody .item.on[data-loc]{box-shadow:0 4px 12px rgba(120,70,40,.06)}
 #listBody .item.on[data-loc]::after{content:"";position:absolute;inset:0;border:2px solid var(--red2);border-radius:14px;pointer-events:none}
@@ -570,7 +572,7 @@ function snapConfirm(i){
 }
 
 function uid(){return 'x'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
-const BUILD='v68 · 2026-12-26 21:50';
+const BUILD='v69 · 2026-12-26 21:56';
 function $(id){return document.getElementById(id)}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function toast(t,ms){const el=$('toast');el.textContent=t;el.classList.add('show');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('show'),ms||1900)}
