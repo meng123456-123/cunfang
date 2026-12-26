@@ -766,16 +766,15 @@ function startSort(row,sec,y,x){
   const pos=rows.map(r=>{const b=r.getBoundingClientRect();
     return {top:b.top+sy,h:b.height,left:b.left+sx,w:b.width};});
   const twoCol=window.innerWidth>=1000;
-  const line=document.createElement('div');
-  line.id='sortLine';
-  sec.appendChild(line);
+  const line=null;
   const tm=e2=>{ if(e2.cancelable)e2.preventDefault(); };
   document.addEventListener('touchmove',tm,{passive:false});
   SORT={row,sec,rows,from:rows.indexOf(row),idx:rows.indexOf(row),
-        startY:y,lastY:y,lastX:(x==null?0:x),pos,line,tm,twoCol,scrollRaf:0};
+        startY:y,startX:(x==null?0:x),lastY:y,lastX:(x==null?0:x),pos,line,tm,twoCol,scrollRaf:0};
   row.classList.add('draging');
+  row.style.transition='none';
+  rows.forEach(r=>{ if(r!==row) r.style.transition='transform .2s cubic-bezier(.22,1,.36,1)'; });
   try{ navigator.vibrate&&navigator.vibrate(12); }catch(e){}
-  drawLine();
   loopScroll();
 }
 
@@ -783,7 +782,7 @@ function dragTo(y,x){
   if(!SORT)return;
   SORT.lastY=y;
   if(x!=null)SORT.lastX=x;
-  SORT.row.style.transform='translateY('+(y-SORT.startY)+'px)';
+  SORT.row.style.transform='translate('+(SORT.lastX-SORT.startX)+'px,'+(y-SORT.startY)+'px) scale(1.02)';
   const yDoc=y+window.scrollY, xDoc=SORT.lastX+window.scrollX;
   const pos=SORT.pos;
   let near=0, minD=1e9;
@@ -792,8 +791,25 @@ function dragTo(y,x){
     if(d<minD){ minD=d; near=i; }
   }
   const p=pos[near];
-  const idx=(yDoc>p.top+p.h/2)?near+1:near;
-  if(idx!==SORT.idx){ SORT.idx=idx; drawLine(); }
+  let idx;
+  if(SORT.twoCol){ idx=near; }                              // 两列：拖到哪一格就站哪一格，上下左右都认
+  else { idx=(yDoc>p.top+p.h/2)?near+1:near; }              // 单列：按上下半插入
+  if(idx!==SORT.idx){ SORT.idx=idx; relayout(idx); }
+}
+
+/* 拖动时其他卡片实时让位：往上拖，上面的就往下挤 */
+function relayout(target){
+  if(!SORT)return;
+  const {rows,from,pos,row}=SORT;
+  rows.forEach((el,i)=>{
+    if(el===row)return;
+    let dst=i;
+    if(from<target){ if(i>from && i<target) dst=i-1; }
+    else if(from>target){ if(i>=target && i<from) dst=i+1; }
+    const a=pos[i], b=pos[dst];
+    if(!b || (a.left===b.left && a.top===b.top)){ el.style.transform=''; }
+    else { el.style.transform='translate('+(b.left-a.left)+'px,'+(b.top-a.top)+'px)'; }
+  });
 }
 
 function drawLine(){
@@ -829,10 +845,11 @@ function loopScroll(){
 
 function endSort(){
   if(!SORT)return;
-  const {row,idx,from,line,scrollRaf,tm}=SORT;
+  const {row,idx,from,line,scrollRaf,tm,twoCol}=SORT;
   cancelAnimationFrame(scrollRaf);
   document.removeEventListener('touchmove',tm,{passive:false});
   row.style.transform='';
+  row.style.transition='';
   row.classList.remove('draging');
   if(line)line.remove();
   sortSuppress=true; setTimeout(()=>{sortSuppress=false;},400);
@@ -841,9 +858,12 @@ function endSort(){
   const sy=window.scrollY;
   const pm=document.getElementById('paneMain');
   const pmTop=pm?pm.scrollTop:0;
-  if(l && idx!==from && idx!==from+1){
+  const moved = twoCol ? (idx!==from) : (idx!==from && idx!==from+1);
+  if(!moved){ SORT.rows.forEach(r=>{ r.style.transform=''; r.style.transition=''; }); }
+  if(l && moved){
     const it=l.items.splice(from,1)[0];
-    l.items.splice(idx>from?idx-1:idx,0,it);
+    const t = twoCol ? Math.max(0,Math.min(idx,l.items.length)) : (idx>from?idx-1:idx);
+    l.items.splice(t,0,it);
     saveDB(); renderMain();
   }
   window.scrollTo(0,sy);
