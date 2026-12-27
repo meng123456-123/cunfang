@@ -36,7 +36,7 @@ input,select,textarea{-webkit-appearance:none;appearance:none}
 .topbar h1{margin:0;font-size:17px;font-weight:700;letter-spacing:.2px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .btn,.logo,.search,.itemwrap,.item,.item .em,.itemact,.thing,.ph,.phprev,.bktip,.sheet,.field,.emopick button,.things>.empty,#photoModal .big,[style*="border-radius:12px"],[style*="border-radius:14px"],[style*="border-radius:20px"],[style*="border-radius:16px"]{corner-shape:squircle}
 .item .cnt,.search .clr,.spin,.setbtn,.bottomnav button.bn-add i,[style*="border-radius:999px"]{corner-shape:round}
-.btn{border-radius:12px;padding:8px 13px;font-weight:700;font-size:13.5px;background:var(--bg2);border:0.5px solid #d9d9e0;white-space:nowrap}
+.btn{border-radius:14px;padding:8px 13px;font-weight:700;font-size:13.5px;background:var(--bg2);border:0.5px solid #d9d9e0;white-space:nowrap}
 .btn:active{transform:scale(.97)}
 .btn.primary{background:var(--red);color:#fff;border:0}
 .btn.ghost{background:none;border:0.5px solid #d9d9e0}
@@ -47,7 +47,7 @@ input,select,textarea{-webkit-appearance:none;appearance:none}
 .setbtn:active{background:var(--bg2)}
 .setbtn.on{color:var(--red);background:#e2eeff}
 @media (min-width:761px){.setbtn{display:grid}}
-.btn.tiny{padding:5px 9px;font-size:12px;border-radius:9px}
+.btn.tiny{padding:5px 10px;font-size:12px;border-radius:999px;corner-shape:round}
 .btn.danger{color:var(--del);border-color:rgba(255,59,48,.32)}
 
 /* 线性图标 */
@@ -98,7 +98,7 @@ input,select,textarea{-webkit-appearance:none;appearance:none}
 .item .cnt{font-size:11.5px;font-weight:800;color:var(--sub);background:var(--bg2);border-radius:999px;padding:3px 8px;flex:none}
 .item.on .cnt{background:rgba(255,255,255,.72)}
 @media (prefers-color-scheme:dark){.item.on .cnt{background:rgba(255,255,255,.14)}}
-.itemact{position:absolute;top:6px;bottom:6px;right:6px;width:70px;display:grid;place-items:center;background:#e34a4a;color:#fff;font-size:13px;font-weight:800;letter-spacing:1px;z-index:3;border-radius:12px;user-select:none;opacity:0;visibility:hidden;pointer-events:none;transform:translateX(14px) scale(.92);transition:opacity .18s,transform .22s cubic-bezier(.22,.8,.3,1)}
+.itemact{position:absolute;top:6px;bottom:6px;right:6px;width:70px;display:grid;place-items:center;background:#e34a4a;color:#fff;font-size:13px;font-weight:800;letter-spacing:1px;z-index:3;border-radius:14px;user-select:none;opacity:0;visibility:hidden;pointer-events:none;transform:translateX(14px) scale(.92);transition:opacity .18s,transform .22s cubic-bezier(.22,.8,.3,1)}
 .itemwrap.open .itemact{opacity:1;visibility:visible;pointer-events:auto;transform:none}
 
 /* 主区 */
@@ -144,7 +144,7 @@ input,select,textarea{-webkit-appearance:none;appearance:none}
 .thing .nm span{font-size:11px;color:var(--sub);display:block;margin-top:1px;line-height:1.25}
 .qty{display:flex;align-items:center;justify-content:flex-end;flex:none;min-width:22px}
 .qty i{font-style:normal;font-weight:800;font-size:13.5px;color:var(--sub);font-variant-numeric:tabular-nums}
-.thing.flash{background:rgba(0,122,255,.10);border-radius:12px;padding-left:8px;padding-right:8px}
+.thing.flash{background:rgba(0,122,255,.10);border-radius:18px;padding-left:8px;padding-right:8px}
 .ph{width:40px;height:40px;border-radius:11px;background:var(--bg2) center/cover no-repeat;display:grid;place-items:center;font-size:20px;flex:none;overflow:hidden}
 .ph span{line-height:1}
 .ph.has span{display:none}
@@ -172,7 +172,7 @@ input,select,textarea{-webkit-appearance:none;appearance:none}
 /* 底部导航 */
 .bottomnav{display:none}
 .listfoot{display:none}
-.bktip{display:none;align-items:center;gap:8px;margin:0 12px 6px;padding:8px 11px;background:#f7f7fa;border:0.5px solid #d9d9e0;border-radius:12px;font-size:12px;color:#6b6b70;line-height:1.4}
+.bktip{display:none;align-items:center;gap:8px;margin:0 12px 6px;padding:8px 13px;background:var(--card);border:0;border-radius:999px;corner-shape:round;box-shadow:0 1px 2px rgba(0,0,0,.05),0 4px 12px rgba(0,0,0,.03);font-size:12px;color:#6b6b70;line-height:1.4}
 .bktip.show{display:flex}
 .bktip .ic{flex:none;color:#8e8e93}
 .bktip .go{margin-left:auto;flex:none;background:none;border:0;padding:2px 2px;color:var(--red);font-size:12px;font-weight:800}
@@ -216,7 +216,7 @@ textarea.field{resize:vertical;min-height:64px;line-height:1.6}
 .spin{width:28px;height:28px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--red);animation:sp .8s linear infinite}
 @keyframes sp{to{transform:rotate(360deg)}}
 #toast{position:fixed;left:50%;bottom:calc(88px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);
-  background:rgba(43,35,32,.94);color:#fff;padding:10px 16px;border-radius:12px;font-size:13px;opacity:0;pointer-events:none;
+  background:rgba(43,35,32,.94);color:#fff;padding:10px 18px;border-radius:999px;corner-shape:round;font-size:13px;opacity:0;pointer-events:none;
   transition:.25s;z-index:80;max-width:80vw;text-align:center;line-height:1.5}
 #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 
@@ -527,7 +527,7 @@ function snapPick(){
   }
   if(!a.length) rows = '<p style="margin:12px 0 2px;font-size:12.5px;color:#8a8a90;line-height:1.7">还没有自动留底。改点东西、再关一次 App，这里就有了。</p>';
   var fileBtn = (typeof pickImport === 'function')
-    ? '<button id="snapFile" style="flex:1;border:1px solid #e5e5ea;background:#fff;color:#1d1d1f;font-size:13.5px;font-weight:600;padding:11px 0;border-radius:12px">从文件选…</button>'
+    ? '<button id="snapFile" style="flex:1;border:1px solid #e5e5ea;background:#fff;color:#1d1d1f;font-size:13.5px;font-weight:600;padding:11px 0;border-radius:14px">从文件选…</button>'
     : '';
   m.innerHTML = '<div style="background:#fff;border-radius:20px;padding:20px 18px 14px;width:100%;max-width:420px;max-height:82vh;overflow:auto;box-shadow:0 18px 50px rgba(40,20,10,.24)">'
     + '<h2 style="margin:0 0 4px;font-size:18px">恢复到哪一份？</h2>'
@@ -535,7 +535,7 @@ function snapPick(){
     + rows
     + '<div style="display:flex;gap:9px;margin-top:14px">'
     + fileBtn
-    + '<button id="snapNo" style="flex:1;border:0;background:#f0f0f3;color:#1d1d1f;font-size:13.5px;font-weight:600;padding:11px 0;border-radius:12px">先不要</button></div></div>';
+    + '<button id="snapNo" style="flex:1;border:0;background:#f0f0f3;color:#1d1d1f;font-size:13.5px;font-weight:600;padding:11px 0;border-radius:14px">先不要</button></div></div>';
   document.body.appendChild(m);
   m.onclick = function(e){
     if(e.target === m || e.target.id === 'snapNo'){ m.remove(); return; }
@@ -556,8 +556,8 @@ function snapConfirm(i){
     + '<p style="margin:0 0 4px;font-size:12.5px;color:#8a8a90;line-height:1.7">那份里是 ' + snapSummary(it.d) + '。</p>'
     + '<p style="margin:0;font-size:12.5px;color:#e0453a;line-height:1.7">现在的内容会被整个换掉，找不回来。</p>'
     + '<div style="display:flex;gap:9px;margin-top:14px">'
-    + '<button id="snapNo2" style="flex:1;border:0;background:#f0f0f3;color:#1d1d1f;font-size:13.5px;font-weight:600;padding:11px 0;border-radius:12px">先不要</button>'
-    + '<button id="snapYes" style="flex:1;border:0;background:var(--red);color:#fff;font-size:13.5px;font-weight:700;padding:11px 0;border-radius:12px">确定恢复</button></div></div>';
+    + '<button id="snapNo2" style="flex:1;border:0;background:#f0f0f3;color:#1d1d1f;font-size:13.5px;font-weight:600;padding:11px 0;border-radius:14px">先不要</button>'
+    + '<button id="snapYes" style="flex:1;border:0;background:var(--red);color:#fff;font-size:13.5px;font-weight:700;padding:11px 0;border-radius:14px">确定恢复</button></div></div>';
   document.body.appendChild(m);
   m.onclick = function(e){
     if(e.target === m || e.target.id === 'snapNo2'){ m.remove(); return; }
@@ -574,7 +574,7 @@ function snapConfirm(i){
 }
 
 function uid(){return 'x'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
-const BUILD='v104 · 2026-12-27 02:14';
+const BUILD='v106 · 2026-12-27 02:38';
 function $(id){return document.getElementById(id)}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function toast(t,ms){const el=$('toast');el.textContent=t;el.classList.add('show');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('show'),ms||1900)}
