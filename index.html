@@ -36,10 +36,11 @@ input,select,textarea{-webkit-appearance:none;appearance:none}
 .topbar h1{margin:0;font-size:17px;font-weight:700;letter-spacing:.2px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .btn,.logo,.search,.itemwrap,.item,.item .em,.itemact,.thing,.ph,.phprev,.bktip,.sheet,.field,.emopick button,.things>.empty,#photoModal .big,[style*="border-radius:12px"],[style*="border-radius:14px"],[style*="border-radius:20px"],[style*="border-radius:16px"]{corner-shape:squircle}
 .item .cnt,.search .clr,.spin,.setbtn,.bottomnav button.bn-add i,[style*="border-radius:999px"]{corner-shape:round}
-.btn{border-radius:14px;padding:8px 13px;font-weight:700;font-size:13.5px;background:var(--bg2);border:0.5px solid #d9d9e0;white-space:nowrap}
+.btn{border-radius:14px;padding:8px 13px;font-weight:700;font-size:13.5px;background:var(--bg2);border:0;white-space:nowrap}
 .btn:active{transform:scale(.97)}
 .btn.primary{background:var(--red);color:#fff;border:0}
-.btn.ghost{background:none;border:0.5px solid #d9d9e0}
+.btn.ghost{background:var(--card);border:0;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.sheet .btn.ghost{background:var(--bg2);box-shadow:none}
 .listfoot .btn.primary,.dtools .btn.primary{border-radius:999px;corner-shape:round}   /* 独立动作按钮：苹果式胶囊 */
 .setbtn{display:none;width:38px;height:38px;margin-left:8px;padding:0;border:0;border-radius:50%;corner-shape:round;background:var(--card);color:#8e8e93;box-shadow:0 1px 3px rgba(0,0,0,.10),0 3px 8px rgba(0,0,0,.06);place-items:center;
   border-radius:50%;place-items:center;flex:none;-webkit-tap-highlight-color:transparent}
@@ -48,7 +49,7 @@ input,select,textarea{-webkit-appearance:none;appearance:none}
 .setbtn.on{color:var(--red);background:#e2eeff;box-shadow:0 1px 3px rgba(0,120,255,.18)}
 @media (min-width:761px){.setbtn{display:grid}}
 .btn.tiny{padding:5px 10px;font-size:12px;border-radius:999px;corner-shape:round}
-.btn.danger{color:var(--del);border-color:rgba(255,59,48,.32)}
+.btn.danger{color:var(--del);background:rgba(255,59,48,.07)}
 
 /* 线性图标 */
 .ic{fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;display:block}
@@ -165,7 +166,7 @@ input,select,textarea{-webkit-appearance:none;appearance:none}
 .set{padding:16px 16px 40px;max-width:760px}
 .set h1{margin:0 0 4px;font-size:22px}
 .hint{font-size:12.5px;color:var(--sub);margin:0 0 10px;line-height:1.7}
-.set-row{display:flex;align-items:center;gap:14px;padding:15px 0;border-bottom:1px solid var(--line)}
+.set-row{display:flex;align-items:center;gap:14px;padding:15px 0;border-bottom:0.5px solid #dcdce3}
 .set-row .k{flex:1;min-width:0}
 .set-row .k b{display:block;font-size:14.5px}
 .set-row .k span{font-size:12px;color:var(--sub);line-height:1.5;display:block;margin-top:3px}
@@ -576,7 +577,7 @@ function snapConfirm(i){
 }
 
 function uid(){return 'x'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
-const BUILD='v112 · 2026-12-27 04:05';
+const BUILD='v113 · 2026-12-27 04:18';
 function $(id){return document.getElementById(id)}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function toast(t,ms){const el=$('toast');el.textContent=t;el.classList.add('show');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('show'),ms||1900)}
@@ -1409,12 +1410,13 @@ async function renderSettings(){
     <div class="set-row"><div class="k"><b>发送到电脑</b><span>同一个 WiFi 下，直接把当前全部记录推到电脑，不用先导出文件</span></div>
       <button class="btn primary" onclick="openPcSync()">同步</button></div>
 
-    <div class="set-row"><div class="k"><b>导出备份</b><span>生成一个 .json 文件，含所有位置和东西${last?`；上次：${last.toLocaleDateString('zh-CN')}`:'；还没备份过'}${days!=null&&days>=7?`（已 ${days} 天）`:''}</span></div>
-      <button class="btn ghost" onclick="exportBackup()">导出</button></div>
+    <div class="set-row"><div class="k"><b>备份</b><span>导出成 .json 存到电脑；或把此刻存进本地那三份快照里${last?`；上次：${last.toLocaleDateString('zh-CN')}`:'；还没备份过'}${days!=null&&days>=7?`（已 ${days} 天）`:''}</span></div>
+      <button class="btn ghost" onclick="exportBackup()">导出</button>
+      <button class="btn ghost" onclick="snapSaveNow()">存一份</button></div>
 
     <div class="set-row"><div class="k"><b>导入备份</b><span>选一个之前导出的 .json，把登记恢复回来</span></div>
       <button class="btn ghost" onclick="snapPick()">导入</button></div>
-      <div class="set-row"><div class="k"><b>现在存一份</b><span>把此刻的样子立刻存进本地那三份里；存过之后，这次离开就不会再多留一份了</span></div><button class="btn ghost" onclick="snapSaveNow()">存一份</button></div>
+
 
     <div class="set-row"><div class="k"><b>存储占用</b><span>已用 ${usage} / 可用约 ${quota}</span></div></div>
 
