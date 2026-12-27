@@ -178,9 +178,9 @@ input,select,textarea{-webkit-appearance:none;appearance:none}
 /* 设置 */
 .set-row .btn{border-radius:999px;corner-shape:round;padding:8px 16px}
 .set{padding:16px 16px 40px;max-width:760px}
-.navback{display:inline-flex;align-items:center;gap:3px;background:none;border:0;padding:4px 6px 4px 0;margin:0;color:var(--red);font-size:17px;font-weight:400;letter-spacing:0;cursor:pointer}
-.navback svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;margin-left:-4px}
-.navback:active{opacity:.45}
+.navback{width:38px;height:38px;border-radius:50%;corner-shape:round;background:var(--rise);border:0;box-shadow:var(--btnhadow);display:grid;place-items:center;color:var(--text);padding:0;margin:0 0 12px 0;cursor:pointer;flex:none}
+.navback svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round;margin-left:-2px}
+.navback:active{transform:scale(.94)}
 .set h1{margin:0 0 4px;font-size:22px}
 .hint{font-size:12.5px;color:var(--sub);margin:0 0 10px;line-height:1.7}
 .set-row{display:flex;align-items:center;gap:14px;padding:15px 0;border-bottom:0.5px solid var(--hair2)}
@@ -622,7 +622,7 @@ function snapConfirm(i){
 }
 
 function uid(){return 'x'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
-const BUILD='v119 · 2026-12-27 12:30';
+const BUILD='v120 · 2026-12-27 12:48';
 function $(id){return document.getElementById(id)}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function toast(t,ms){const el=$('toast');el.textContent=t;el.classList.add('show');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('show'),ms||1900)}
@@ -1451,7 +1451,7 @@ async function renderSettings(){
   const last=db.lastBackup?new Date(db.lastBackup):null;
   const days=last?Math.floor((Date.now()-db.lastBackup)/86400000):null;
   el.innerHTML=`<div class="set">
-    <button class="navback" onclick="leaveSettings()"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>返回</button>
+    <button class="navback" onclick="leaveSettings()" aria-label="返回"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
     <h1>设置</h1>
     <p class="hint">数据只存在这台设备上，别人打开这个网址看到的是空的。</p>
 
