@@ -178,7 +178,9 @@ input,select,textarea{-webkit-appearance:none;appearance:none}
 /* 设置 */
 .set-row .btn{border-radius:999px;corner-shape:round;padding:8px 16px}
 .set{padding:16px 16px 40px;max-width:760px}
-.navback{width:38px;height:38px;border-radius:50%;corner-shape:round;background:var(--rise);border:0;box-shadow:var(--btnhadow);display:grid;place-items:center;color:var(--text);padding:0;margin:0 0 12px 0;cursor:pointer;flex:none}
+.sethead{display:flex;align-items:center;gap:12px;margin:0 0 4px}
+.sethead h1{margin:0;font-size:22px}
+.navback{width:38px;height:38px;border-radius:50%;corner-shape:round;background:var(--rise);border:0;box-shadow:var(--btnhadow);display:grid;place-items:center;color:var(--text);padding:0;margin:0;cursor:pointer;flex:none}
 .navback svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round;margin-left:-2px}
 .navback:active{transform:scale(.94)}
 .set h1{margin:0 0 4px;font-size:22px}
@@ -622,7 +624,7 @@ function snapConfirm(i){
 }
 
 function uid(){return 'x'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
-const BUILD='v120 · 2026-12-27 12:48';
+const BUILD='v121 · 2026-12-27 13:02';
 function $(id){return document.getElementById(id)}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function toast(t,ms){const el=$('toast');el.textContent=t;el.classList.add('show');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('show'),ms||1900)}
@@ -1451,9 +1453,7 @@ async function renderSettings(){
   const last=db.lastBackup?new Date(db.lastBackup):null;
   const days=last?Math.floor((Date.now()-db.lastBackup)/86400000):null;
   el.innerHTML=`<div class="set">
-    <button class="navback" onclick="leaveSettings()" aria-label="返回"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
-    <h1>设置</h1>
-    <p class="hint">数据只存在这台设备上，别人打开这个网址看到的是空的。</p>
+    <div class="sethead"><button class="navback" onclick="leaveSettings()" aria-label="返回"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h1>设置</h1></div>
 
     <div class="set-row"><div class="k"><b>发送到电脑</b><span>同一个 WiFi 下，直接把当前全部记录推到电脑，不用先导出文件</span></div>
       <button class="btn primary" onclick="openPcSync()">同步</button></div>
