@@ -252,7 +252,7 @@ textarea.field{resize:vertical;min-height:64px;line-height:1.6}
 
 <div class="app">
   <aside class="pane pane-list">
-    <div class="search"><span><svg class="ic" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.6"/><path d="M16 16l4.2 4.2"/></svg></span><input id="searchInput" placeholder="搜东西，或搜位置" oninput="onSearchInput()"><button class="clr" id="searchClear" type="button" aria-label="清空搜索" onclick="clearSearch()"><svg viewBox="0 0 24 24"><path d="M5.5 5.5l13 13M18.5 5.5l-13 13"/></svg></button></div>
+    <div class="search"><span><svg class="ic" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.6"/><path d="M16 16l4.2 4.2"/></svg></span><input id="searchInput" placeholder="搜索" oninput="onSearchInput()"><button class="clr" id="searchClear" type="button" aria-label="清空搜索" onclick="clearSearch()"><svg viewBox="0 0 24 24"><path d="M5.5 5.5l13 13M18.5 5.5l-13 13"/></svg></button></div>
     <div class="bktip" id="bkTip"></div>
     <div class="list-head" id="listHead"></div>
     <div class="list-body" id="listBody"></div>
@@ -574,7 +574,7 @@ function snapConfirm(i){
 }
 
 function uid(){return 'x'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
-const BUILD='v106 · 2026-12-27 02:38';
+const BUILD='v107 · 2026-12-27 02:46';
 function $(id){return document.getElementById(id)}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function toast(t,ms){const el=$('toast');el.textContent=t;el.classList.add('show');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('show'),ms||1900)}
@@ -776,7 +776,7 @@ function renderLoc(){
       ${photoBox(it)}
       <div class="nm"><b>${esc(it.name)}</b>
         ${it.note?`<span>${esc(it.note)}</span>`:''}</div>
-    </div>`;}).join(''):'<div class="empty" style="padding:26px 10px"><span class="big"><svg class="ic" viewBox="0 0 24 24">'+IC.basket+'</svg></span>这个位置还空着<br><span style="font-size:12.5px">点右上「＋ 新东西」</span></div>';
+    </div>`;}).join(''):'<div class="empty" style="padding:26px 10px"><span class="big"><svg class="ic" viewBox="0 0 24 24">'+IC.basket+'</svg></span>这个位置还空着<br><span style="font-size:12.5px">点右上「＋ 加物品」</span></div>';
 
   el.innerHTML=`<div class="detail">
     <button class="back-btn" onclick="closeDetailOnPhone()">‹ 全部位置</button>
@@ -786,7 +786,7 @@ function renderLoc(){
         <div class="sub">${esc(l.note||'没写细位置')}</div>
       </div>
       <div class="dtools">
-        <button class="btn primary" onclick="openItemModal('${l.id}')">＋ 新东西</button>
+        <button class="btn primary" onclick="openItemModal('${l.id}')">＋ 加物品</button>
         <button class="btn ghost iconbtn only-phone" onclick="openLocModal('${l.id}')" aria-label="编辑位置" title="编辑位置"><svg viewBox="0 0 24 24"><path d="M12.4 4.5H7A2.5 2.5 0 0 0 4.5 7v10A2.5 2.5 0 0 0 7 19.5h10a2.5 2.5 0 0 0 2.5-2.5v-5.4"/><path d="M17.2 3.8a2.05 2.05 0 0 1 2.9 2.9l-7.6 7.6-3.7.8.8-3.7 7.6-7.6z"/></svg></button>
       </div>
     </div>
