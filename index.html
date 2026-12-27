@@ -24,7 +24,7 @@
   --btnhadow:0 1px 3px rgba(0,0,0,.12),0 3px 8px rgba(0,0,0,.07);
   --toastbg:rgba(28,28,30,.92); --toastfg:#fff;
   --bar:rgba(249,249,249,.94); --veil:rgba(0,0,0,.4);
-  --fieldline:#d9d9e0; --emon:#dbe9ff;
+  --fieldline:#d9d9e0; --emon:#dbe9ff; --hair3:#d1d1d6; --thumbface:#ffffff;
 }
 @media (prefers-color-scheme:dark){
   :root{--bg:#151517;--bgmain:#000000;--bg2:#2c2c2e;--sel:#2c2c2e;--card:#1c1c1e;--text:#f2f2f7;--sub:#98989d;
@@ -34,7 +34,7 @@
   --cardshadow:0 0 0 0.5px rgba(255,255,255,.055),0 6px 18px rgba(0,0,0,.55);
   --btnhadow:0 0 0 0.5px rgba(255,255,255,.075),0 3px 9px rgba(0,0,0,.5);
   --toastbg:rgba(242,242,247,.95);--toastfg:#1c1c1e;--bar:rgba(28,28,30,.94);--veil:rgba(0,0,0,.6);
-  --fieldline:#3a3a3c;--emon:rgba(10,132,255,.26)}
+  --fieldline:#3a3a3c;--emon:rgba(10,132,255,.26);--hair3:#3d3d40;--thumbface:#3a3a3c}
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden}
@@ -215,6 +215,28 @@ input,select,textarea{-webkit-appearance:none;appearance:none}
 .modal.show{display:flex}
 .sheet{background:var(--card);border-radius:20px;padding:20px 18px 16px;width:100%;max-width:440px;max-height:86vh;overflow-y:auto;box-shadow:0 18px 50px rgba(0,0,0,.28)}
 .sheet h2{margin:0 0 6px;font-size:18px}
+/* 物品弹窗：苹果式分组表单 —— 标签左、值右、行间 0.5px 线，不放成排按钮 */
+.formcard{background:var(--bg2);border-radius:14px;corner-shape:squircle;padding:0 12px;margin-top:12px;border:0}
+.frow{display:flex;align-items:center;gap:12px;min-height:48px;border-bottom:0.5px solid var(--hair3);margin:0}
+.formcard .frow:last-child{border-bottom:0}
+.fk{flex:none;width:42px;font-size:14px;color:var(--text);letter-spacing:0}
+.fv{flex:1;min-width:0}
+.fv input{width:100%;background:none;border:0;padding:12px 0;font-size:15px;outline:none;color:var(--text)}
+.fv input::placeholder{color:#b4b4ba}
+.frow.picrow{align-items:flex-start}
+.frow.picrow>.fk{padding-top:26px}
+.phline{display:flex;align-items:center;gap:12px;padding:12px 0}
+#itemModal .phprev{width:70px;height:70px;border-radius:12px;font-size:24px;background:var(--thumbface);box-shadow:0 1px 2px rgba(0,0,0,.05)}
+#itemModal .btn.tiny{background:none;color:var(--red);padding:6px 0;font-size:14px}
+#itemModal .btn.tiny.danger{color:var(--del)}
+.fhint{margin:8px 4px 0;font-size:11.5px;color:var(--sub);line-height:1.6}
+.fbtn{width:100%;background:none;border:0;padding:0;font:inherit;color:inherit;text-align:left;cursor:pointer}
+.fbtn:active{opacity:.5}
+.fbtn .fv{font-size:15px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chv{flex:none;width:16px;height:16px;fill:none;stroke:var(--sub);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.delrow{display:block;width:100%;margin-top:14px;padding:12px 0;background:none;border:0;color:var(--del);font-size:15px;text-align:center}
+.delrow:active{opacity:.55}
+
 .lb{display:block;font-size:12px;font-weight:800;color:var(--sub);margin:12px 0 5px;letter-spacing:.6px}
 .field{width:100%;padding:11px 12px;background:var(--bg2);border:0.5px solid var(--fieldline);border-radius:12px;font-size:14.5px;outline:none}
 .field:focus{border-color:var(--red2)}
@@ -315,23 +337,29 @@ setMode('list');closeDetailOnPhone()"><i><svg class="ic" viewBox="0 0 24 24"><pa
 <div class="modal" id="itemModal">
   <div class="sheet">
     <h2 id="itemTitle">添加东西</h2>
-    <p class="hint" id="itemLocHint"></p>
-    <label class="lb">东西名称</label>
-    <input class="field" id="itName" placeholder="例：充电线 / 备用灯泡 / 冬被">
-    <label class="lb">备注（选填）</label>
-    <input class="field" id="itNote" placeholder="型号、颜色、保质期…">
-    <label class="lb">照片（选填，存进 App 里，删相册也不影响）</label>
-    <div class="phr">
-      <div class="phprev" id="phPrev"><svg viewBox="0 0 24 24"><path d="M4 8.5h2.2l1.3-2h9l1.3 2H20a1.6 1.6 0 0 1 1.6 1.6v8.3A1.6 1.6 0 0 1 20 20H4a1.6 1.6 0 0 1-1.6-1.6V10.1A1.6 1.6 0 0 1 4 8.5z"/><circle cx="12" cy="14" r="3.4"/></svg></div>
-      <div class="phopt">
-        <button class="btn tiny" onclick="pickPhoto()">拍照 / 从相册选</button>
-        <button class="btn tiny danger" id="phDelBtn" onclick="clearPhoto()" style="display:none">去掉照片</button>
+    <div class="formcard">
+      <label class="frow"><span class="fk">名称</span>
+        <div class="fv"><input id="itName" placeholder="充电线 / 备用灯泡"></div></label>
+      <label class="frow"><span class="fk">备注</span>
+        <div class="fv"><input id="itNote" placeholder="型号、颜色、保质期…"></div></label>
+      <div class="frow picrow">
+        <span class="fk">照片</span>
+        <div class="fv phline">
+          <div class="phprev" id="phPrev"><svg viewBox="0 0 24 24"><path d="M4 8.5h2.2l1.3-2h9l1.3 2H20a1.6 1.6 0 0 1 1.6 1.6v8.3A1.6 1.6 0 0 1 20 20H4a1.6 1.6 0 0 1-1.6-1.6V10.1A1.6 1.6 0 0 1 4 8.5z"/><circle cx="12" cy="14" r="3.4"/></svg></div>
+          <div class="phopt">
+            <button class="btn tiny" onclick="pickPhoto()">选择照片</button>
+            <button class="btn tiny danger" id="phDelBtn" onclick="clearPhoto()" style="display:none">去掉照片</button>
+          </div>
+        </div>
       </div>
     </div>
-    <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap">
-      <button class="btn ghost" onclick="moveFromEdit()">挪到别的位置</button>
-      <button class="btn danger" onclick="deleteFromEdit()">删掉此物品</button>
+    <p class="fhint">照片存在这台设备里，删掉相册原图也不影响。</p>
+    <div class="formcard">
+      <button class="frow fbtn" id="locRow" onclick="moveFromEdit()"><span class="fk">位置</span>
+        <span class="fv" id="itemLocHint"></span>
+        <svg class="chv" id="locChv" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
     </div>
+    <button class="delrow" onclick="deleteFromEdit()">删除此物品</button>
     <div class="actions">
       <button class="btn ghost" onclick="closeModal('itemModal')">取消</button>
       <button class="btn primary" onclick="saveItem()">保存</button>
@@ -592,7 +620,7 @@ function snapConfirm(i){
 }
 
 function uid(){return 'x'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
-const BUILD='v117 · 2026-12-27 11:10';
+const BUILD='v118 · 2026-12-27 12:05';
 function $(id){return document.getElementById(id)}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function toast(t,ms){const el=$('toast');el.textContent=t;el.classList.add('show');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('show'),ms||1900)}
@@ -1348,10 +1376,13 @@ function openItemModal(locId,itemId){
   editingItemLoc=locId; editingItemId=itemId||null;
   const it=itemId?l.items.find(x=>x.id===itemId):null;
   $('itemTitle').textContent=it?'编辑东西':'添加东西';
-  $('itemLocHint').textContent='放到：'+l.name+(l.note?' · '+l.note:'');
+  $('itemLocHint').textContent=l.name+(l.note?' · '+l.note:'');
   $('itName').value=it?it.name:'';
   $('itNote').value=it?(it.note||''):'';
   openItemModalPhoto(it);
+  document.querySelector('#itemModal .delrow').style.display=it?'':'none';
+  $('locChv').style.visibility=it?'visible':'hidden';
+  $('locRow').style.cursor=it?'pointer':'default';
   $('itemModal').classList.add('show');
   setTimeout(()=>$('itName').focus(),120);
 }
