@@ -62,7 +62,6 @@ input,select,textarea{-webkit-appearance:none;appearance:none}
   border-radius:50%;place-items:center;flex:none;-webkit-tap-highlight-color:transparent}
 .setbtn svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .setbtn:active{background:var(--bg2)}
-.setbtn.on{color:var(--red);background:#e2eeff;box-shadow:0 1px 3px rgba(0,120,255,.18)}
 @media (min-width:761px){.setbtn{display:grid}}
 .btn.tiny{padding:5px 10px;font-size:12px;border-radius:999px;corner-shape:round}
 .btn.danger{color:var(--del);background:rgba(255,59,48,.07)}
@@ -179,6 +178,9 @@ input,select,textarea{-webkit-appearance:none;appearance:none}
 /* 设置 */
 .set-row .btn{border-radius:999px;corner-shape:round;padding:8px 16px}
 .set{padding:16px 16px 40px;max-width:760px}
+.navback{display:inline-flex;align-items:center;gap:3px;background:none;border:0;padding:4px 6px 4px 0;margin:0;color:var(--red);font-size:17px;font-weight:400;letter-spacing:0;cursor:pointer}
+.navback svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;margin-left:-4px}
+.navback:active{opacity:.45}
 .set h1{margin:0 0 4px;font-size:22px}
 .hint{font-size:12.5px;color:var(--sub);margin:0 0 10px;line-height:1.7}
 .set-row{display:flex;align-items:center;gap:14px;padding:15px 0;border-bottom:0.5px solid var(--hair2)}
@@ -299,7 +301,7 @@ textarea.field{resize:vertical;min-height:64px;line-height:1.6}
     <div class="listfoot">
       <button class="btn primary" onclick="openLocModal()">＋ 位置</button>
       <button class="btn ghost iconbtn" id="editLocBtn" onclick="editCurLoc()" aria-label="编辑位置" title="编辑位置"><svg viewBox="0 0 24 24"><path d="M12.4 4.5H7A2.5 2.5 0 0 0 4.5 7v10A2.5 2.5 0 0 0 7 19.5h10a2.5 2.5 0 0 0 2.5-2.5v-5.4"/><path d="M17.2 3.8a2.05 2.05 0 0 1 2.9 2.9l-7.6 7.6-3.7.8.8-3.7 7.6-7.6z"/></svg></button>
-    <button class="setbtn" id="setBtn" title="设置" aria-label="设置" onclick="toggleSettings()">
+    <button class="setbtn" id="setBtn" title="设置" aria-label="设置" onclick="goSettings()">
     <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
     </button>
     </div>
@@ -311,7 +313,7 @@ textarea.field{resize:vertical;min-height:64px;line-height:1.6}
   <button data-bn="list" class="on" onclick="if($('refreshMask'))$('refreshMask').classList.remove('show');
 setMode('list');closeDetailOnPhone()"><i><svg class="ic" viewBox="0 0 24 24"><path d="M8.2 6.6h12M8.2 12h12M8.2 17.4h12"/><circle cx="4.3" cy="6.6" r="1.1"/><circle cx="4.3" cy="12" r="1.1"/><circle cx="4.3" cy="17.4" r="1.1"/></svg></i>清单</button>
   <button class="bn-add" onclick="openLocModal()"><i><svg class="ic" viewBox="0 0 24 24"><path d="M12 5.6v12.8M5.6 12h12.8"/></svg></i>位置</button>
-  <button data-bn="settings" onclick="setMode('settings')"><i><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></i>设置</button>
+  <button data-bn="settings" onclick="goSettings()"><i><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></i>设置</button>
 </nav>
 
 <!-- 位置弹层 -->
@@ -620,7 +622,7 @@ function snapConfirm(i){
 }
 
 function uid(){return 'x'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
-const BUILD='v118 · 2026-12-27 12:05';
+const BUILD='v119 · 2026-12-27 12:30';
 function $(id){return document.getElementById(id)}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function toast(t,ms){const el=$('toast');el.textContent=t;el.classList.add('show');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('show'),ms||1900)}
@@ -1235,7 +1237,6 @@ function openLoc(id,flashItemId){
   db.cur=id; db.mode='list'; saveDB();
   document.body.classList.add('mode-detail');
   document.body.classList.remove('mode-settings');
-  const _sb=$('setBtn'); if(_sb)_sb.classList.remove('on');
   const _q=(db.q||'').trim().toLowerCase();
   if(_q){                                   /* 搜索中：右侧打开这一条并高亮 */
     db.hitItem=flashItemId||'';
@@ -1450,6 +1451,7 @@ async function renderSettings(){
   const last=db.lastBackup?new Date(db.lastBackup):null;
   const days=last?Math.floor((Date.now()-db.lastBackup)/86400000):null;
   el.innerHTML=`<div class="set">
+    <button class="navback" onclick="leaveSettings()"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>返回</button>
     <h1>设置</h1>
     <p class="hint">数据只存在这台设备上，别人打开这个网址看到的是空的。</p>
 
@@ -1618,6 +1620,12 @@ async function impGo(){
 }
 
 /* ================= 模式切换 ================= */
+let settingsFrom=null;
+function goSettings(){ if(db.mode!=='settings') settingsFrom=document.body.classList.contains('mode-detail')?'detail':'list'; setMode('settings'); }
+function leaveSettings(){
+  const back=settingsFrom; settingsFrom=null;
+  if(back==='detail'&&curLoc()) openLoc(db.cur); else setMode('list');
+}
 function setMode(m){
   db.mode=m; saveDB();
   document.querySelectorAll('[data-bn]').forEach(b=>b.classList.toggle('on',b.dataset.bn===m));
@@ -1626,12 +1634,7 @@ function setMode(m){
   renderAll();
 }
 function renderAll(){
-  const sb=$('setBtn'); if(sb)sb.classList.toggle('on',db.mode==='settings');
   renderList(); renderMain(); paintPhotos();
-}
-function toggleSettings(){
-  if(db.mode==='settings'){ setMode('list'); const l=curLoc()||db.locs[0]; if(l) openLoc(l.id); }
-  else setMode('settings');
 }
 
 /* ================= 刷新（统一做法：一次重载） ================= */
