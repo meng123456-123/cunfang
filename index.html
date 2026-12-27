@@ -72,7 +72,7 @@ input,select,textarea{-webkit-appearance:none;appearance:none}
 .pane-list{width:320px;border-right:1px solid var(--line);flex:none;background:var(--bg)}
 @media (min-width:761px) and (max-width:999px){:root{--listw:236px} .pane-list{width:236px}}
 .pane-main{flex:1;overflow-y:auto;background:var(--bgmain)}
-.search{display:flex;align-items:center;gap:8px;margin:18px 12px 6px;padding:9px 12px;background:var(--card);border:0;box-shadow:0 1px 2px rgba(0,0,0,.05),0 4px 12px rgba(0,0,0,.04);border-radius:13px}
+.search{display:flex;align-items:center;gap:8px;margin:18px 12px 6px;padding:9px 16px;background:var(--card);border:0;box-shadow:0 1px 3px rgba(0,0,0,.07),0 5px 14px rgba(0,0,0,.06);border-radius:999px;corner-shape:round}
 .search span{font-size:14px;color:var(--sub)}
 .search input{border:0;outline:none;background:none;flex:1;font-size:14px;min-width:0}
 .search .clr{display:none;width:18px;height:18px;padding:0;border:0;border-radius:50%;background:var(--bg2);color:var(--sub);flex:none;place-items:center;-webkit-tap-highlight-color:transparent}
@@ -137,7 +137,7 @@ input,select,textarea{-webkit-appearance:none;appearance:none}
 #sortLine{position:absolute;left:0;right:0;height:2px;border-radius:2px;background:var(--red2);pointer-events:none;opacity:0;z-index:8;transition:top .1s ease,opacity .1s ease}
 .sect h2{margin:0 0 6px;font-size:13px;font-weight:800;color:var(--sub);letter-spacing:1px;display:flex;align-items:center;gap:8px}
 .sect h2 em{font-style:normal;color:var(--sub);font-weight:700;font-size:12px;margin-left:auto}
-.thing{display:flex;align-items:center;gap:9px;padding:8px 12px;margin-bottom:10px;background:var(--card);border-radius:18px;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;border:0;box-shadow:0 1px 2px rgba(0,0,0,.05),0 4px 10px rgba(0,0,0,.045)}
+.thing{display:flex;align-items:center;gap:9px;padding:8px 12px;margin-bottom:10px;background:var(--card);border-radius:18px;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;border:0;box-shadow:0 1px 3px rgba(0,0,0,.10),0 8px 20px rgba(0,0,0,.085)}
 .thing:last-child{margin-bottom:0}
 .thing .nm{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center}
 .thing .nm b{display:block;font-size:14px;font-weight:700;word-break:break-all}
@@ -177,7 +177,8 @@ input,select,textarea{-webkit-appearance:none;appearance:none}
 .bktip .ic{flex:none;color:#8e8e93}
 .bktip .go{margin-left:auto;flex:none;background:none;border:0;padding:2px 2px;color:var(--red);font-size:12px;font-weight:800}
 .bktip .x{flex:none;background:none;border:0;padding:0 1px;color:#b0b0b6;font-size:15px;line-height:1}
-.iconbtn{width:38px;height:38px;padding:0;border-radius:50%;corner-shape:round;background:var(--card);border:0.5px solid #d8d8e2;box-shadow:0 1px 2px rgba(0,0,0,.05);display:grid;place-items:center;color:var(--text);flex:none;flex:none}
+.iconbtn{width:38px;height:38px;padding:0;border-radius:50%;corner-shape:round;background:var(--card);border:0;box-shadow:0 1px 3px rgba(0,0,0,.12),0 3px 8px rgba(0,0,0,.07);display:grid;place-items:center;color:var(--text);flex:none;flex:none}
+.btn.ghost.iconbtn{background:var(--card);border:0;box-shadow:0 1px 3px rgba(0,0,0,.12),0 3px 8px rgba(0,0,0,.07)}
 .iconbtn svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 @media (min-width:761px){
   .listfoot{display:flex;align-items:center;gap:6px;padding:10px 12px;background:var(--bg);flex:none}
@@ -574,7 +575,7 @@ function snapConfirm(i){
 }
 
 function uid(){return 'x'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
-const BUILD='v108 · 2026-12-27 03:02';
+const BUILD='v110 · 2026-12-27 03:36';
 function $(id){return document.getElementById(id)}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function toast(t,ms){const el=$('toast');el.textContent=t;el.classList.add('show');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('show'),ms||1900)}
@@ -776,7 +777,7 @@ function renderLoc(){
       ${photoBox(it)}
       <div class="nm"><b>${esc(it.name)}</b>
         ${it.note?`<span>${esc(it.note)}</span>`:''}</div>
-    </div>`;}).join(''):'<div class="empty" style="padding:26px 10px"><span class="big"><svg class="ic" viewBox="0 0 24 24">'+IC.basket+'</svg></span>这个位置还空着<br><span style="font-size:12.5px">点右上「＋ 加物品」</span></div>';
+    </div>`;}).join(''):'<div class="empty" style="padding:26px 10px"><span class="big"><svg class="ic" viewBox="0 0 24 24">'+IC.basket+'</svg></span>这个位置还空着<br><span style="font-size:12.5px">点右上「＋ 物品」</span></div>';
 
   el.innerHTML=`<div class="detail">
     <button class="back-btn" onclick="closeDetailOnPhone()">‹ 全部位置</button>
@@ -786,7 +787,7 @@ function renderLoc(){
         <div class="sub">${esc(l.note||'没写细位置')}</div>
       </div>
       <div class="dtools">
-        <button class="btn primary" onclick="openItemModal('${l.id}')">＋ 加物品</button>
+        <button class="btn primary" onclick="openItemModal('${l.id}')">＋ 物品</button>
         <button class="btn ghost iconbtn only-phone" onclick="openLocModal('${l.id}')" aria-label="编辑位置" title="编辑位置"><svg viewBox="0 0 24 24"><path d="M12.4 4.5H7A2.5 2.5 0 0 0 4.5 7v10A2.5 2.5 0 0 0 7 19.5h10a2.5 2.5 0 0 0 2.5-2.5v-5.4"/><path d="M17.2 3.8a2.05 2.05 0 0 1 2.9 2.9l-7.6 7.6-3.7.8.8-3.7 7.6-7.6z"/></svg></button>
       </div>
     </div>
