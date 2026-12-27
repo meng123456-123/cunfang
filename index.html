@@ -41,11 +41,11 @@ input,select,textarea{-webkit-appearance:none;appearance:none}
 .btn.primary{background:var(--red);color:#fff;border:0}
 .btn.ghost{background:none;border:0.5px solid #d9d9e0}
 .listfoot .btn.primary,.dtools .btn.primary{border-radius:999px;corner-shape:round}   /* 独立动作按钮：苹果式胶囊 */
-.setbtn{display:none;width:32px;height:32px;margin-left:2px;padding:0;border:0;background:none;color:#a5a5ac;
+.setbtn{display:none;width:34px;height:34px;margin-left:6px;padding:0;border:0;border-radius:50%;corner-shape:round;background:var(--card);color:#8e8e93;box-shadow:0 1px 3px rgba(0,0,0,.10),0 3px 8px rgba(0,0,0,.06);place-items:center;
   border-radius:50%;place-items:center;flex:none;-webkit-tap-highlight-color:transparent}
 .setbtn svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .setbtn:active{background:var(--bg2)}
-.setbtn.on{color:var(--red);background:#e2eeff}
+.setbtn.on{color:var(--red);background:#e2eeff;box-shadow:0 1px 3px rgba(0,120,255,.18)}
 @media (min-width:761px){.setbtn{display:grid}}
 .btn.tiny{padding:5px 10px;font-size:12px;border-radius:999px;corner-shape:round}
 .btn.danger{color:var(--del);border-color:rgba(255,59,48,.32)}
@@ -575,7 +575,7 @@ function snapConfirm(i){
 }
 
 function uid(){return 'x'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
-const BUILD='v110 · 2026-12-27 03:36';
+const BUILD='v111 · 2026-12-27 03:52';
 function $(id){return document.getElementById(id)}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function toast(t,ms){const el=$('toast');el.textContent=t;el.classList.add('show');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('show'),ms||1900)}
