@@ -65,6 +65,7 @@ input,select,textarea{-webkit-appearance:none;appearance:none}
 @media (min-width:761px){.setbtn{display:grid}}
 .btn.tiny{padding:5px 10px;font-size:12px;border-radius:999px;corner-shape:round}
 .btn.danger{color:var(--del);background:rgba(255,59,48,.07)}
+.btn.ghost.done{color:var(--red);font-weight:700}
 
 /* 线性图标 */
 .ic{fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;display:block}
@@ -526,17 +527,34 @@ setTimeout(function(){ window.__snapReady = true; }, 1200);
 
 /* 手点「现在存一份」：立刻留一份，并把这次算作已经存过，离开时不再重复 */
 function snapSaveNow(){
+  var msg='';
   try{
     var s = JSON.stringify(db);
     var a = snapAll();
-    if(a.length && a[a.length-1].d === s){
+    if(a.length && a[a.length-1].d === s){          /* 跟上一份完全一样：不再重复占位，但要告诉用户 */
       window.__snapDirty = false;
-      return;
+      msg = '和上一份一样，没有再存';
+    }else{
+      window.__snapDirty = false;
+      window.__snapReady = true;
+      snapAuto(s);
+      var n=snapAll().length;
+      msg = '已存一份快照，目前共 '+n+' 份';
+      snapBtnDone('已存');
+      var info=document.getElementById('bkInfo');
+      if(info){
+        info.innerHTML='导出成 .json 存到电脑；本机另有 '+n+'/3 份快照'+(db.lastBackup?'；上次导出：'+new Date(db.lastBackup).toLocaleDateString('zh-CN'):'')+'<br>本机快照只在这台设备上，换手机不带走。';
+      }
     }
-    window.__snapDirty = false;
-    window.__snapReady = true;
-    snapAuto(s);
-  }catch(e){ toast('没存上，稍后再试'); }
+  }catch(e){ toast('没存上，稍后再试'); return; }
+  toast(msg, 1800);
+}
+/* 按钮就地变成「已存」，1.6 秒后复原 —— 让手点的那一下有落点 */
+function snapBtnDone(txt){
+  var b=document.getElementById('snapBtn'); if(!b)return;
+  clearTimeout(window.__snapBT);
+  b.textContent=txt; b.classList.add('done');
+  window.__snapBT=setTimeout(function(){ b.textContent='存一份'; b.classList.remove('done'); },1600);
 }
 /* 只在这次用完、离开页面时留一份；改的过程中不占位 */
 function snapFlush(){
@@ -624,7 +642,7 @@ function snapConfirm(i){
 }
 
 function uid(){return 'x'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
-const BUILD='v121 · 2026-12-27 13:02';
+const BUILD='v122 · 2027-01-01 09:20';
 function $(id){return document.getElementById(id)}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function toast(t,ms){const el=$('toast');el.textContent=t;el.classList.add('show');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('show'),ms||1900)}
@@ -1458,8 +1476,8 @@ async function renderSettings(){
     <div class="set-row"><div class="k"><b>发送到电脑</b><span>同一个 WiFi 下，直接把当前全部记录推到电脑，不用先导出文件</span></div>
       <button class="btn primary" onclick="openPcSync()">同步</button></div>
 
-    <div class="set-row"><div class="k"><b>备份</b><span>导出成 .json 存到电脑；或把此刻存进本地那三份快照里${last?`；上次：${last.toLocaleDateString('zh-CN')}`:'；还没备份过'}${days!=null&&days>=7?`（已 ${days} 天）`:''}</span></div>
-      <button class="btn ghost" onclick="snapSaveNow()">存一份</button>
+    <div class="set-row"><div class="k"><b>备份</b><span id="bkInfo">导出成 .json 存到电脑；本机另有 ${snapAll().length}/3 份快照${last?`；上次导出：${last.toLocaleDateString('zh-CN')}`:''}${days!=null&&days>=7?`（已 ${days} 天）`:''}<br>本机快照只在这台设备上，换手机不带走。</span></div>
+      <button class="btn ghost" id="snapBtn" onclick="snapSaveNow()">存一份</button>
       <button class="btn ghost" onclick="exportBackup()">导出</button></div>
 
     <div class="set-row"><div class="k"><b>导入备份</b><span>选一个之前导出的 .json，把登记恢复回来</span></div>
