@@ -107,7 +107,9 @@ input,select,textarea{-webkit-appearance:none;appearance:none}
 #listBody .item.on[data-loc]{background:var(--sel);box-shadow:none}
 #listBody .item.on[data-loc]::after{content:"";position:absolute;inset:0;border:2px solid var(--red2);border-radius:14px;pointer-events:none}
 .item:active{background:var(--bg2)}
-.item .em{width:38px;height:38px;border-radius:12px;background:var(--emface);display:grid;place-items:center;font-size:18px;flex:none}
+.item .em{width:38px;height:38px;border-radius:12px;background:var(--emface);display:grid;place-items:center;font-size:18px;flex:none;background-size:cover;background-position:center}
+.item .em.has{font-size:0;background-color:var(--bg2)}
+.item .em.has svg{display:none}
 .item .tx{flex:1;min-width:0}
 .item .tx b{display:block;font-size:14.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .item .tx span{font-size:11.5px;color:var(--sub);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -231,9 +233,9 @@ input,select,textarea{-webkit-appearance:none;appearance:none}
 .frow.picrow{align-items:flex-start}
 .frow.picrow>.fk{padding-top:26px}
 .phline{display:flex;align-items:center;gap:12px;padding:12px 0}
-#itemModal .phprev{width:70px;height:70px;border-radius:12px;font-size:24px;background:var(--thumbface);box-shadow:0 1px 2px rgba(0,0,0,.05)}
-#itemModal .btn.tiny{background:none;color:var(--red);padding:6px 0;font-size:14px}
-#itemModal .btn.tiny.danger{color:var(--del)}
+#itemModal .phprev,#locModal .phprev{width:70px;height:70px;border-radius:12px;font-size:24px;background:var(--thumbface);box-shadow:0 1px 2px rgba(0,0,0,.05)}
+#itemModal .btn.tiny,#locModal .btn.tiny{background:none;color:var(--red);padding:6px 0;font-size:14px}
+#itemModal .btn.tiny.danger,#locModal .btn.tiny.danger{color:var(--del)}
 .fhint{margin:8px 4px 0;font-size:11.5px;color:var(--sub);line-height:1.6}
 .fv.ta{font-size:13.5px;line-height:1.6;color:var(--text);padding:10px 0;word-break:break-word}
 .ckrow{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;padding:0 12px;margin-top:12px;background:var(--bg2);border:0;border-radius:14px;corner-shape:squircle;font:inherit;font-size:14px;color:var(--text);text-align:left;cursor:pointer}
@@ -343,6 +345,15 @@ setMode('list');closeDetailOnPhone()"><i><svg class="ic" viewBox="0 0 24 24"><pa
         <span class="fv"><div class="emopick" id="emoPick"></div></span></label>
       <label class="frow"><span class="fk">图标字</span>
         <span class="fv"><input id="locEmoji" placeholder="选填，打字替代图标" maxlength="4"></span></label>
+      <div class="frow picrow"><span class="fk">照片</span>
+        <div class="fv phline">
+          <div class="phprev" id="locPhPrev"><svg viewBox="0 0 24 24"><path d="M4 8.5h2.2l1.3-2h9l1.3 2H20a1.6 1.6 0 0 1 1.6 1.6v8.3A1.6 1.6 0 0 1 20 20H4a1.6 1.6 0 0 1-1.6-1.6V10.1A1.6 1.6 0 0 1 4 8.5z"/><circle cx="12" cy="14" r="3.4"/></svg></div>
+          <div class="phopt">
+            <button class="btn tiny" onclick="pickPhoto()">选择照片</button>
+            <button class="btn tiny danger" id="locPhDel" onclick="clearPhoto()" style="display:none">去掉照片</button>
+          </div>
+        </div>
+      </div>
     </div>
     <div class="actions">
       <button class="btn ghost" onclick="closeModal('locModal')">取消</button>
@@ -656,7 +667,7 @@ function snapConfirm(i){
 }
 
 function uid(){return 'x'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
-const BUILD='v123 · 2027-01-01 20:14';
+const BUILD='v124 · 2027-01-02 12:39';
 function $(id){return document.getElementById(id)}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function btnFlash(id,txt){
@@ -730,7 +741,7 @@ function renderList(){
       if(!h.it){
         const on=(h.l.id===db.cur&&!db.hitItem)?' on':'';
         return `<div class="itemwrap"><div class="item${on}" data-loc="${h.l.id}" onclick="openLoc('${h.l.id}')">
-          <div class="em">${icVal(h.l.emoji)}</div>
+          <div class="em${h.l.hasImg?' has':''}" data-ph="${h.l.hasImg?h.l.id:''}">${icVal(h.l.emoji)}</div>
           <div class="tx"><b>${esc(h.l.name)}</b><span>${esc(h.l.note||'这个位置')}</span></div>
           <div class="cnt">${h.l.items.length}</div>
         </div></div>`;
@@ -755,7 +766,7 @@ function renderList(){
     return `<div class="itemwrap">
       <div class="itemact" onclick="event.stopPropagation();delLoc('${l.id}')">删除</div>
       <div class="item ${on?'on':''}" onclick="openLoc('${l.id}')">
-        <div class="em">${icVal(l.emoji)}</div>
+        <div class="em${l.hasImg?' has':''}" data-ph="${l.hasImg?l.id:''}">${icVal(l.emoji)}</div>
         <div class="tx"><b>${esc(l.name)}</b><span>${esc(l.note||(l.items.length?l.items.length+' 样东西':'空着'))}</span></div>
         <div class="cnt">${l.items.length}</div>
       </div>
@@ -1185,8 +1196,8 @@ function paintPhotos(root){
     const blob=await idbGet(id);
     if(!blob){
       el.removeAttribute('data-done');
-      const it=findItem(id);
-      if(it&&it.hasImg){ it.hasImg=false; saveDB(); }
+      const o=findPhotoOwner(id); if(!o)return;
+      if(o.obj&&o.obj.hasImg){ o.obj.hasImg=false; saveDB(); }
       return;
     }
     if(!phURLs[id]) phURLs[id]=URL.createObjectURL(blob);
@@ -1202,15 +1213,23 @@ function findItemWithLoc(id){
   for(const l of db.locs){ const it=l.items.find(x=>x.id===id); if(it)return {l,it}; }
   return null;
 }
+function findPhotoOwner(id){
+  const h=findItemWithLoc(id); if(h)return {l:h.l,it:h.it,obj:h.it};
+  const l=db.locs.find(x=>x.id===id);
+  return l?{l:l,it:null,obj:l}:null;
+}
 async function viewPhoto(id){
-  const hit=findItemWithLoc(id); if(!hit||!hit.it.hasImg)return;
+  const o=findPhotoOwner(id); if(!o)return;
+  if(!o.obj||!o.obj.hasImg)return;
   let u=phURLs[id];
   if(!u){
     const blob=await idbGet(id); if(!blob)return toast('这张照片丢了');
     u=URL.createObjectURL(blob); phURLs[id]=u;
   }
   $('photoBig').src=u;
-  $('photoCap').textContent=hit.it.name+' · '+hit.l.name+(hit.l.note?' · '+hit.l.note:'');
+  $('photoCap').textContent=o.it
+    ? o.it.name+' · '+o.l.name+(o.l.note?' · '+o.l.note:'')
+    : o.l.name+(o.l.note?' · '+o.l.note:'')+' · '+o.l.items.length+' 样东西';
   $('photoModal').classList.add('show');
 }
 function closePhoto(){
@@ -1219,23 +1238,24 @@ function closePhoto(){
 }
 /* 物品弹层里的照片编辑 */
 let pendingPhoto=null, pendingPhotoClear=false;
-async function openItemModalPhoto(it){
+let photoCtx={prev:'phPrev',del:'phDelBtn'};
+async function openPhotoEdit(obj,prevId,delId){
+  photoCtx={prev:prevId||'phPrev',del:delId||'phDelBtn'};
   pendingPhoto=null; pendingPhotoClear=false;
-  $('phPrev').style.backgroundImage='';
-  $('phPrev').innerHTML=PH_ICON;
-  $('phDelBtn').style.display='none';
-  if(it&&it.hasImg){
-    const blob=await idbGet(it.id);
+  const prev=$(photoCtx.prev), delb=$(photoCtx.del);
+  if(prev){ prev.style.backgroundImage=''; prev.textContent=''; prev.innerHTML=PH_ICON; }
+  if(delb) delb.style.display='none';
+  if(obj&&obj.hasImg){
+    const blob=await idbGet(obj.id);
     if(blob){
       const u=URL.createObjectURL(blob);
-      $('phPrev').textContent='';
-      $('phPrev').style.backgroundImage='url("'+u+'")';
-      $('phDelBtn').style.display='';
-      pendingPhoto=pendingPhoto; // 保持 null：不改就沿用
-      pendingPhotoClear=false;
+      if(prev){ prev.textContent=''; prev.style.backgroundImage='url("'+u+'")'; }
+      if(delb) delb.style.display='';
     }
   }
 }
+function openItemModalPhoto(it){ return openPhotoEdit(it,'phPrev','phDelBtn'); }
+function openLocModalPhoto(l){ return openPhotoEdit(l,'locPhPrev','locPhDel'); }
 function pickPhoto(){
   const inp=$('photoInput');
   if(!inp){ toast('这个浏览器选不了照片'); return; }
@@ -1254,23 +1274,23 @@ function pickPhoto(){
     pendingPhoto=blob; pendingPhotoClear=false;
     try{
       const u=URL.createObjectURL(blob);
-      $('phPrev').textContent='';
-      $('phPrev').style.backgroundImage='url("'+u+'")';
-      $('phDelBtn').style.display='';
+      const prev=$(photoCtx.prev), delb=$(photoCtx.del);
+      if(prev){ prev.textContent=''; prev.style.backgroundImage='url("'+u+'")'; }
+      if(delb) delb.style.display='';
     }catch(e){}
     toast('照片好了，别忘了点保存',2000);
   };
   inp.click();
 }
 function clearPhoto(){
-  const has=$('phPrev').style.backgroundImage && $('phPrev').style.backgroundImage!=='none';
+  const prev=$(photoCtx.prev), delb=$(photoCtx.del);
+  const has=prev&&prev.style.backgroundImage&&prev.style.backgroundImage!=='none';
   if(pendingPhoto||has){
     if(!confirm('把这张照片去掉？去掉后要重新选一张。'))return;
   }
   pendingPhoto=null; pendingPhotoClear=true;
-  $('phPrev').style.backgroundImage='';
-  $('phPrev').innerHTML=PH_ICON;
-  $('phDelBtn').style.display='none';
+  if(prev){ prev.style.backgroundImage=''; prev.textContent=''; prev.innerHTML=PH_ICON; }
+  if(delb) delb.style.display='none';
 }
 
 /* ================= 位置操作 ================= */
@@ -1311,6 +1331,7 @@ function openLocModal(id){
   $('locEmoji').value=known?'':String(raw||'');   /* 自己打的字才显示在框里 */
   $('locNote').value=l?(l.note||''):'';
   $('emoPick').innerHTML=PICK.map(k=>`<button class="${pickedKey===k?'on':''}" data-ic="${k}" onclick="pickEmoji('${k}')">${svgOf(k)}</button>`).join('');
+  openLocModalPhoto(l);
   $('locModal').classList.add('show');
   setTimeout(()=>$('locName').focus(),120);
 }
@@ -1324,17 +1345,17 @@ function saveLoc(){
   if(!name)return toast('位置名称写一下');
   const emoji=$('locEmoji').value.trim()||pickedKey||'box';
   const note=$('locNote').value.trim();
+  let target=null;
   if(editingLocId){
     const l=db.locs.find(x=>x.id===editingLocId);
-    if(l){l.name=name;l.emoji=emoji;l.note=note;}
+    if(l){l.name=name;l.emoji=emoji;l.note=note;target=l;}
   }else{
     const l={id:uid(),name,emoji,note,items:[],createdAt:Date.now()};
     db.locs.unshift(l);
-    db.cur=l.id;
+    db.cur=l.id; target=l;
     if(pendingMoveItemId){
       const mv=pendingMoveItemId; pendingMoveItemId=null;
-      saveDB(); closeModal('locModal');
-      const nm=(findItem(mv)||{}).name||'东西';
+      saveDB(); closeModal('locModal'); applyPhotoTo(target);
       if(moveItem(mv,l.id)){
         document.body.classList.add('mode-detail');
         openLoc(l.id,mv);
@@ -1343,12 +1364,14 @@ function saveLoc(){
     }
   }
   saveDB(); closeModal('locModal'); renderAll();
+  applyPhotoTo(target);
 }
 function delLoc(id){
   const l=db.locs.find(x=>x.id===id); if(!l)return;
   const msg=l.items.length?`「${l.name}」里还有 ${l.items.length} 样东西，一起删掉？`:`删掉「${l.name}」？`;
   if(!confirm(msg))return;
   l.items.forEach(it=>{ if(it.hasImg)idbDel(it.id); });
+  if(l.hasImg)idbDel(l.id);
   db.locs=db.locs.filter(x=>x.id!==id);
   if(db.cur===id)db.cur=db.locs[0]?db.locs[0].id:null;
   saveDB(); renderAll();
@@ -1428,6 +1451,33 @@ function openItemModal(locId,itemId){
   $('itemModal').classList.add('show');
   setTimeout(()=>$('itName').focus(),120);
 }
+function applyPhotoTo(obj){
+  if(!obj)return;
+  if(pendingPhoto){
+    const blob=pendingPhoto; pendingPhoto=null;
+    if(phURLs[obj.id])URL.revokeObjectURL(phURLs[obj.id]);
+    delete phURLs[obj.id];
+    (async()=>{
+      for(let i=0;i<3;i++){
+        try{
+          await idbPut(obj.id,blob);
+          obj.hasImg=true; saveDB(); renderAll();
+          return;
+        }catch(e){
+          await new Promise(r=>setTimeout(r,250));
+        }
+      }
+      toast('照片没存上，进去重新选一次');
+    })();
+  }else if(pendingPhotoClear){
+    pendingPhotoClear=false;
+    idbDel(obj.id).then(()=>{
+      obj.hasImg=false; saveDB();
+      if(phURLs[obj.id]){URL.revokeObjectURL(phURLs[obj.id]);delete phURLs[obj.id];}
+      renderAll();
+    });
+  }
+}
 function saveItem(){
   const l=db.locs.find(x=>x.id===editingItemLoc); if(!l)return;
   const name=$('itName').value.trim();
@@ -1442,32 +1492,7 @@ function saveItem(){
     l.items.unshift(target);
   }
   saveDB(); closeModal('itemModal'); renderAll();
-  if(target){
-    if(pendingPhoto){
-      const blob=pendingPhoto; pendingPhoto=null;
-      if(phURLs[target.id])URL.revokeObjectURL(phURLs[target.id]);
-      delete phURLs[target.id];
-      (async()=>{
-        for(let i=0;i<3;i++){
-          try{
-            await idbPut(target.id,blob);
-            target.hasImg=true; saveDB(); renderAll();
-            return;
-          }catch(e){
-            await new Promise(r=>setTimeout(r,250));
-          }
-        }
-        toast('照片没存上，进这条东西里重新选一次');
-      })();
-    }else if(pendingPhotoClear){
-      idbDel(target.id).then(()=>{
-        target.hasImg=false; saveDB();
-        if(phURLs[target.id]){URL.revokeObjectURL(phURLs[target.id]);delete phURLs[target.id];}
-        renderAll();
-      });
-      pendingPhotoClear=false;
-    }
-  }
+  applyPhotoTo(target);
 }
 function bumpQty(locId,itemId,d){
   const l=db.locs.find(x=>x.id===locId); if(!l)return;
@@ -1497,7 +1522,7 @@ async function renderSettings(){
     }
   }catch(e){}
   const total=db.locs.reduce((a,l)=>a+l.items.length,0);
-  const photoCount=db.locs.reduce((a,l)=>a+l.items.filter(i=>i.hasImg).length,0);
+  const photoCount=db.locs.reduce((a,l)=>a+(l.hasImg?1:0)+l.items.filter(i=>i.hasImg).length,0);
   const last=db.lastBackup?new Date(db.lastBackup):null;
   const days=last?Math.floor((Date.now()-db.lastBackup)/86400000):null;
   el.innerHTML=`<div class="set">
@@ -1547,6 +1572,7 @@ function openPcSync(){
 async function pcBuildJSON(){
   const photos={};
   for(const l of db.locs){
+    if(l.hasImg){ try{ const b=await idbGet(l.id); if(b) photos[l.id]=await blobToDataURL(b); }catch(e){} }
     for(const it of l.items){
       if(!it.hasImg)continue;
       try{ const b=await idbGet(it.id); if(b) photos[it.id]=await blobToDataURL(b); }catch(e){}
@@ -1591,6 +1617,7 @@ async function exportBackup(){
   toast('正在打包，有照片会慢几秒…',2500);
   const photos={};
   for(const l of db.locs){
+    if(l.hasImg){ const b=await idbGet(l.id); if(b){ try{ photos[l.id]=await blobToDataURL(b); }catch(e){} } }
     for(const it of l.items){
       if(!it.hasImg)continue;
       const b=await idbGet(it.id);
@@ -1633,13 +1660,13 @@ function pickImport(){
       if(Array.isArray(d.locs))locs=d.locs;
       else if(Array.isArray(d))locs=d;
       if(!locs)throw new Error('格式不对');
-      const clean=locs.map(l=>({id:l.id||uid(),name:l.name||'没写名字',emoji:l.emoji||'box',note:l.note||'',items:(l.items||[]).map(it=>({id:it.id||uid(),name:it.name||'东西',qty:it.qty==null?1:it.qty,unit:it.unit||'',note:it.note||'',addedAt:it.addedAt||Date.now(),hasImg:!!it.hasImg}))}));
+      const clean=locs.map(l=>({id:l.id||uid(),name:l.name||'没写名字',emoji:l.emoji||'box',note:l.note||'',hasImg:!!l.hasImg,items:(l.items||[]).map(it=>({id:it.id||uid(),name:it.name||'东西',qty:it.qty==null?1:it.qty,unit:it.unit||'',note:it.note||'',addedAt:it.addedAt||Date.now(),hasImg:!!it.hasImg}))}));
       pendingImport={locs:clean,photos:d.photos||{},name:f.name};
       // 先问一句，给个反悔的机会
       $('impName').textContent=f.name;
       $('impIn').textContent=clean.length+' 个位置 · '+clean.reduce((n,l)=>n+l.items.length,0)+' 样东西 · '+Object.keys(pendingImport.photos).length+' 张照片';
       const hn=db.locs.length, hi=db.locs.reduce((n,l)=>n+(l.items||[]).length,0);
-      const hp=db.locs.reduce((n,l)=>n+(l.items||[]).filter(it=>it.hasImg).length,0);
+      const hp=db.locs.reduce((n,l)=>n+(l.hasImg?1:0)+(l.items||[]).filter(it=>it.hasImg).length,0);
       $('impHave').textContent=hn+' 个位置 · '+hi+' 样东西 · '+hp+' 张照片';
       if(impMergeOn) toggleImpMerge();
       $('impModal').classList.add('show');
