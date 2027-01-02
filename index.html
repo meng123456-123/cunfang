@@ -103,9 +103,10 @@ input,select,textarea{-webkit-appearance:none;appearance:none}
 .itemwrap{position:relative;border-radius:14px;overflow:hidden;margin-bottom:4px;touch-action:pan-y}
 .item{display:flex;gap:10px;padding:11px 10px;border-radius:14px;align-items:center;position:relative;z-index:2;background:var(--bg)}
 .item.on{background:var(--sel);box-shadow:none}
+#listBody .item{background:var(--card)}
+#listBody .itemwrap{margin-bottom:8px;box-shadow:var(--cardshadow)}
 /* 搜索时当前打开的那一条：灰胶囊 + 一圈 iOS 蓝描边（伪元素画，任何浏览器都稳），跟右侧命中框同色 */
 #listBody .item.on[data-loc]{background:var(--sel);box-shadow:none}
-#listBody .item.on[data-loc]::after{content:"";position:absolute;inset:0;border:2px solid var(--red2);border-radius:14px;pointer-events:none}
 .item:active{background:var(--bg2)}
 .item .em{width:38px;height:38px;border-radius:12px;background:var(--emface);display:grid;place-items:center;font-size:18px;flex:none;background-size:cover;background-position:center}
 .item .em.has{font-size:0;background-color:var(--bg2)}
@@ -671,7 +672,7 @@ function snapConfirm(i){
 }
 
 function uid(){return 'x'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
-const BUILD='v126 · 2027-01-02 12:52';
+const BUILD='v127 · 2027-01-02 12:58';
 function $(id){return document.getElementById(id)}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function btnFlash(id,txt){
