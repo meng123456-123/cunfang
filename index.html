@@ -158,6 +158,14 @@ input,select,textarea{-webkit-appearance:none;appearance:none}
   border-radius:18px;background:var(--card);box-shadow:0 14px 34px rgba(0,0,0,.24);}
 .pane-list .item.dropover .tx b{color:var(--red)}
 .dhead{position:relative;z-index:7}
+/* 标题行吸顶：滚到顶时无线，往下滑内容经过时才浮出 0.5px 细线 */
+.detail .dhead{position:sticky;top:0;z-index:9;background:var(--bgmain);
+  margin:-14px -16px 0;padding:14px 16px 4px;border-bottom:0.5px solid transparent;
+  transition:border-color .16s linear}
+.detail.sc .dhead{border-bottom-color:var(--hair)}
+@media (max-width:760px){
+  .detail .dhead{margin:-8px -14px 0;padding:8px 14px 4px}
+}
 #dropSlot{position:fixed;border:2px dashed var(--red2);border-radius:18px;background:rgba(10,132,255,.07);pointer-events:none;z-index:5;display:none;box-sizing:border-box}
 #sortLine{position:absolute;left:0;right:0;height:2px;border-radius:2px;background:var(--red2);pointer-events:none;opacity:0;z-index:8;transition:top .1s ease,opacity .1s ease}
 .sect h2{margin:0 0 6px;font-size:13px;font-weight:800;color:var(--sub);letter-spacing:1px;display:flex;align-items:center;gap:8px}
@@ -684,7 +692,7 @@ function snapConfirm(i){
 }
 
 function uid(){return 'x'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
-const BUILD='v129 · 2027-01-02 13:35';
+const BUILD='v130 · 2027-01-02 13:42';
 function $(id){return document.getElementById(id)}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function btnFlash(id,txt){
@@ -913,11 +921,20 @@ function renderLoc(){
     </div>
   </div>`;
   paintPhotos();
+  { const _d=el.querySelector('.detail'); if(_d) _d.classList.toggle('sc', el.scrollTop>6); }
   bindSort();
 }
 
 /* ================= 长按拖动排序（手机 / iPad） ================= */
 let SORT=null, sortSuppress=false;
+(function bindHeadScroll(){
+  const pm=document.getElementById('paneMain');
+  if(!pm)return;
+  pm.addEventListener('scroll',()=>{
+    const d=pm.querySelector('.detail');
+    if(d) d.classList.toggle('sc', pm.scrollTop>6);
+  },{passive:true});
+})();
 let VIEW='grid';
 try{ const v=localStorage.getItem('cunfang-view'); if(v==='bigph') VIEW='bigph'; }catch(e){}
 const ICV={
