@@ -667,7 +667,7 @@ function snapConfirm(i){
 }
 
 function uid(){return 'x'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
-const BUILD='v124 · 2027-01-02 12:39';
+const BUILD='v125 · 2027-01-02 12:46';
 function $(id){return document.getElementById(id)}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function btnFlash(id,txt){
@@ -740,7 +740,7 @@ function renderList(){
     el.innerHTML=hits.map(h=>{
       if(!h.it){
         const on=(h.l.id===db.cur&&!db.hitItem)?' on':'';
-        return `<div class="itemwrap"><div class="item${on}" data-loc="${h.l.id}" onclick="openLoc('${h.l.id}')">
+        return `<div class="itemwrap"><div class="item${on}" data-loc="${h.l.id}" onclick="locTap(event,'${h.l.id}')">
           <div class="em${h.l.hasImg?' has':''}" data-ph="${h.l.hasImg?h.l.id:''}">${icVal(h.l.emoji)}</div>
           <div class="tx"><b>${esc(h.l.name)}</b><span>${esc(h.l.note||'这个位置')}</span></div>
           <div class="cnt">${h.l.items.length}</div>
@@ -765,7 +765,7 @@ function renderList(){
     const on=l.id===db.cur;
     return `<div class="itemwrap">
       <div class="itemact" onclick="event.stopPropagation();delLoc('${l.id}')">删除</div>
-      <div class="item ${on?'on':''}" onclick="openLoc('${l.id}')">
+      <div class="item ${on?'on':''}" onclick="locTap(event,'${l.id}')">
         <div class="em${l.hasImg?' has':''}" data-ph="${l.hasImg?l.id:''}">${icVal(l.emoji)}</div>
         <div class="tx"><b>${esc(l.name)}</b><span>${esc(l.note||(l.items.length?l.items.length+' 样东西':'空着'))}</span></div>
         <div class="cnt">${l.items.length}</div>
@@ -1294,6 +1294,21 @@ function clearPhoto(){
 }
 
 /* ================= 位置操作 ================= */
+/* 位置行：落在左侧缩略图上＝看大图，落在别处＝进位置。
+   用坐标判定而不是拆成两个 onclick —— click 的 target 会从 .em 漂到 .item（mousedown/up 命中不一致），
+   子元素上的 stopPropagation 拦不住。 */
+function locTap(e,id){
+  const l=(db.locs||[]).find(x=>x.id===id); if(!l)return;
+  const row=e.currentTarget||e.target.closest('.item');
+  const em=row&&row.querySelector('.em');
+  if(l.hasImg&&em){
+    const r=em.getBoundingClientRect();
+    if(e.clientX>=r.left-4&&e.clientX<=r.right+4&&e.clientY>=r.top-4&&e.clientY<=r.bottom+4){
+      viewPhoto(id); return;
+    }
+  }
+  openLoc(id);
+}
 function openLoc(id,flashItemId){
   db.cur=id; db.mode='list'; saveDB();
   document.body.classList.add('mode-detail');
