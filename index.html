@@ -692,7 +692,7 @@ function snapConfirm(i){
 }
 
 function uid(){return 'x'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
-const BUILD='v131 · 2027-01-02 13:47';
+const BUILD='v132 · 2027-01-02 14:16';
 function $(id){return document.getElementById(id)}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function btnFlash(id,txt){
@@ -1143,6 +1143,18 @@ function dropSlot(idx){
   slotEl.style.height=p.h+'px';
 }
 
+function repaintList(){                     /* 松手落地后强制重绘左栏：把 Safari 拖拽留下的那层渲染残留丢掉 */
+  const lb=document.getElementById('listBody'); if(!lb)return;
+  const pl=document.querySelector('.pane-list'); const sy=pl?pl.scrollTop:0;
+  const wraps=[...lb.querySelectorAll('.itemwrap')];
+  lb.style.display='none';
+  void lb.offsetHeight;
+  lb.style.display='';
+  wraps.forEach(w=>{ w.style.boxShadow='none'; });
+  void lb.offsetHeight;
+  requestAnimationFrame(()=>{ wraps.forEach(w=>{ w.style.boxShadow=''; }); });
+  if(pl)pl.scrollTop=sy;
+}
 function relayout(target){
   if(!SORT)return;
   const {rows,from,pos,row}=SORT;
@@ -1212,6 +1224,7 @@ function endSort(){
     if(moveItem(itemId,toLoc)){
       document.body.classList.add('mode-detail');
       openLoc(toLoc,itemId);
+      repaintList();
     }
     return;
   }
@@ -1220,6 +1233,7 @@ function endSort(){
   const pmTop=pm?pm.scrollTop:0;
   const moved = twoCol ? (idx!==from) : (idx!==from && idx!==from+1);
   if(!moved){ rows.forEach(r=>{ r.style.transform=''; r.style.transition=''; }); }
+  repaintList();
   if(l && moved){
     const it=l.items.splice(from,1)[0];
     const t = twoCol ? Math.max(0,Math.min(idx,l.items.length)) : (idx>from?idx-1:idx);
