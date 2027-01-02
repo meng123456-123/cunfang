@@ -206,6 +206,9 @@ input,select,textarea{-webkit-appearance:none;appearance:none}
 .things>.empty{background:var(--card);border-radius:18px;box-shadow:var(--cardshadow);padding:44px 16px;height:100%}
 .empty .big{font-size:38px;display:block;margin-bottom:6px}
 
+/* 回收站行里的类型小标 */
+.t-tag,.set-row .k b .t-tag{display:inline-block;font-size:11px;font-weight:800;color:var(--muted);background:var(--bg2);border-radius:6px;padding:1px 6px;margin:0 0 0 6px;line-height:1.35;vertical-align:1px}
+
 /* 设置 */
 .set-row .btn{border-radius:999px;corner-shape:round;padding:8px 16px}
 .set{padding:16px 16px 40px;max-width:760px}
@@ -545,7 +548,7 @@ function icVal(v){
 
 /* ================= 数据 ================= */
 const KEY='cunfang-v1';
-const DEF={locs:[],q:'',mode:'list',cur:null,lastBackup:null};
+const DEF={locs:[],q:'',mode:'list',cur:null,lastBackup:null,trash:[]};
 let db=loadDB();
 
 function loadDB(){
@@ -555,6 +558,7 @@ function loadDB(){
     const d=Object.assign({},DEF,JSON.parse(raw));
     if(!Array.isArray(d.locs))d.locs=[];
     d.locs.forEach(l=>{ if(!Array.isArray(l.items))l.items=[]; });
+    if(!Array.isArray(d.trash))d.trash=[];
     return d;
   }catch(e){return JSON.parse(JSON.stringify(DEF));}
 }
@@ -695,7 +699,7 @@ function snapConfirm(i){
 }
 
 function uid(){return 'x'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
-const BUILD='v133 · 2027-01-02 15:36';
+const BUILD='v134 · 2027-01-02 15:49';
 function $(id){return document.getElementById(id)}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function btnFlash(id,txt){
@@ -1510,10 +1514,9 @@ function saveLoc(){
 }
 function delLoc(id){
   const l=db.locs.find(x=>x.id===id); if(!l)return;
-  const msg=l.items.length?`「${l.name}」里还有 ${l.items.length} 样东西，一起删掉？`:`删掉「${l.name}」？`;
+  const msg=(l.items.length?`「${l.name}」里还有 ${l.items.length} 样东西，一起删掉？`:`删掉「${l.name}」？`)+'\n（30 天之内能在回收站里找回来）';
   if(!confirm(msg))return;
-  l.items.forEach(it=>{ if(it.hasImg)idbDel(it.id); });
-  if(l.hasImg)idbDel(l.id);
+  pushTrash({t:'loc',data:l,ord:db.locs.indexOf(l)});      /* 照片留在本机，恢复时原样回来 */
   db.locs=db.locs.filter(x=>x.id!==id);
   if(db.cur===id)db.cur=db.locs[0]?db.locs[0].id:null;
   saveDB(); renderAll();
@@ -1570,9 +1573,9 @@ function deleteFromEdit(){
   const l=db.locs.find(x=>x.id===editingItemLoc);
   const it=l&&l.items.find(x=>x.id===editingItemId);
   if(!it)return;
-  if(!confirm('删掉「'+it.name+'」？它的照片也一起删。'))return;
+  if(!confirm('删掉「'+it.name+'」？\n（30 天之内能在回收站里找回来）'))return;
+  pushTrash({t:'item',data:it,locId:l.id,ord:l.items.indexOf(it)});
   l.items=l.items.filter(x=>x.id!==editingItemId);
-  if(it.hasImg)idbDel(it.id);
   saveDB(); closeModal('itemModal'); document.body.classList.remove('mode-detail'); renderAll();
 }
 
@@ -1643,6 +1646,71 @@ function bumpQty(locId,itemId,d){
   saveDB(); renderLoc(); renderList(); paintPhotos();
 }
 
+/* ================= 回收站（删掉的东西留 30 天） ================= */
+const TRASH_DAYS=30, TRASH_MS=TRASH_DAYS*86400000;
+let setView='main';
+function pushTrash(rec){
+  if(!Array.isArray(db.trash))db.trash=[];
+  rec.id=rec.id||('t'+Date.now().toString(36)+Math.random().toString(36).slice(2,6));
+  rec.at=Date.now();
+  db.trash.unshift(rec);
+  saveDB();
+}
+function sweepTrash(){                                     /* 打开软件时把过期的悄悄清掉 */
+  if(!Array.isArray(db.trash)){ db.trash=[]; return; }
+  const now=Date.now();
+  const dead=db.trash.filter(x=>now-(x.at||0)>TRASH_MS);
+  if(!dead.length)return;
+  dead.forEach(x=>{
+    if(x.t==='loc'){ (x.data&&x.data.items||[]).forEach(it=>{ if(it.hasImg)idbDel(it.id); }); if(x.data&&x.data.hasImg)idbDel(x.data.id); }
+    else if(x.data&&x.data.hasImg)idbDel(x.data.id);
+  });
+  db.trash=db.trash.filter(x=>now-(x.at||0)<=TRASH_MS);
+  saveDB();
+}
+function trashLeftDays(rec){ return Math.max(0,TRASH_DAYS-Math.floor((Date.now()-(rec.at||0))/86400000)); }
+function trashRowHTML(rec){
+  const t=rec.data||{}, isLoc=rec.t==='loc';
+  const d=new Date(rec.at||Date.now());
+  const when=(d.getMonth()+1)+'月'+d.getDate()+'日 '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+  const nl=(db.locs.find(l=>l.id===rec.locId)||{}).name;
+  const sub=isLoc
+    ? `${(t.items||[]).length} 样东西 · 删于 ${when} · 还剩 ${trashLeftDays(rec)} 天`
+    : `原在「${nl?esc(nl):'已删掉的位置'}」· 删于 ${when} · 还剩 ${trashLeftDays(rec)} 天`;
+  return `<div class="set-row">
+    <div class="k"><b>${esc(t.name||'没写名字')}${isLoc?'<span class="t-tag">位置</span>':''}</b><span>${sub}</span></div>
+    <button class="btn ghost" onclick="restoreTrash('${rec.id}')">恢复</button>
+  </div>`;
+}
+function renderTrashPage(){
+  const el=$('paneMain');
+  const list=Array.isArray(db.trash)?db.trash:[];
+  el.innerHTML=`<div class="set">
+    <div class="sethead"><button class="navback" onclick="leaveTrash()" aria-label="返回"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h1>回收站</h1></div>
+    ${list.length?list.map(trashRowHTML).join(''):'<div class="empty" style="padding:44px 16px">回收站是空的<br><span style="font-size:12.5px">删掉的位置和东西会在这儿留 30 天</span></div>'}
+    <p class="fhint" style="padding:16px 2px 0">删掉的位置和东西在这儿留 30 天，到期自动清掉，照片也一起保着。</p>
+  </div>`;
+}
+function restoreTrash(tid){
+  const rec=(db.trash||[]).find(x=>x.id===tid); if(!rec)return;
+  const d=rec.data||{};
+  if(rec.t==='loc'){
+    if(db.locs.some(x=>x.id===d.id)){ toast('这个位置还在，不用恢复'); return; }
+    db.locs.splice(Math.max(0,Math.min(rec.ord||0,db.locs.length)),0,d);
+    if(!db.cur)db.cur=d.id;
+  }else{
+    const l=db.locs.find(x=>x.id===rec.locId);
+    if(!l){ toast('它原来那个位置也删了，先把那个位置恢复回来'); return; }
+    if(l.items.some(x=>x.id===d.id)){ toast('东西还在，不用恢复'); return; }
+    l.items.splice(Math.max(0,Math.min(rec.ord||0,l.items.length)),0,d);
+  }
+  db.trash=db.trash.filter(x=>x.id!==tid);
+  saveDB();
+  renderTrashPage();      /* 行直接消失，恢复出来的东西回到列表里 */
+}
+function goTrash(){ setView='trash'; renderSettings(); }
+function leaveTrash(){ setView='main'; renderSettings(); }
+
 /* ================= 设置 ================= */
 function bkInfoHTML(){
   var n=snapAll().length;
@@ -1654,6 +1722,7 @@ function bkInfoHTML(){
   return head+'<br>本机快照只在这台设备上，换手机不带走。';
 }
 async function renderSettings(){
+  if(setView==='trash'){ renderTrashPage(); return; }
   const el=$('paneMain');
   let usage='—',quota='—';
   try{
@@ -1684,6 +1753,9 @@ async function renderSettings(){
     <div class="set-row"><div class="k"><b>存储占用</b><span>已用 ${usage} / 可用约 ${quota}</span></div></div>
 
     <div class="set-row"><div class="k"><b>登记情况</b><span>${db.locs.length} 个位置 · ${total} 样东西 · ${photoCount} 张照片</span></div></div>
+
+    <div class="set-row" style="cursor:pointer" onclick="goTrash()"><div class="k"><b>回收站</b><span>${(db.trash&&db.trash.length)?('有 '+(db.trash.length)+' 样删掉的，30 天内都能恢复'):'空着'}</span></div>
+      <span style="color:var(--muted);font-weight:800;font-size:16px;white-space:nowrap">›</span></div>
 
     <div class="set-row"><div class="k"><b>刷新页面</b><span>功能有更新时，点一下就到最新页面</span></div>
       <button class="btn ghost" onclick="refreshApp()">刷新</button></div>
@@ -1720,7 +1792,12 @@ async function pcBuildJSON(){
       try{ const b=await idbGet(it.id); if(b) photos[it.id]=await blobToDataURL(b); }catch(e){}
     }
   }
-  return JSON.stringify({app:'cunfang',version:2,exportedAt:new Date().toISOString(),locs:db.locs,photos});
+  const trash=Array.isArray(db.trash)?db.trash:[];
+  for(const r of trash){
+    const objs=(r.t==='loc')?[r.data,...((r.data&&r.data.items)||[])]:[r.data];
+    for(const o of objs){ if(o&&o.hasImg){ try{ const b=await idbGet(o.id); if(b) photos[o.id]=await blobToDataURL(b); }catch(e){} } }
+  }
+  return JSON.stringify({app:'cunfang',version:2,exportedAt:new Date().toISOString(),locs:db.locs,trash,photos});
 }
 async function pcSend(){
   const addr=pcAddrNorm($('pcAddr').value);
@@ -1766,7 +1843,12 @@ async function exportBackup(){
       if(b){ try{ photos[it.id]=await blobToDataURL(b); }catch(e){} }
     }
   }
-  const data={app:'cunfang',version:2,exportedAt:new Date().toISOString(),locs:db.locs,photos};
+  const trash=Array.isArray(db.trash)?db.trash:[];
+  for(const r of trash){
+    const objs=(r.t==='loc')?[r.data,...((r.data&&r.data.items)||[])]:[r.data];
+    for(const o of objs){ if(o&&o.hasImg){ const b=await idbGet(o.id); if(b){ try{ photos[o.id]=await blobToDataURL(b); }catch(e){} } } }
+  }
+  const data={app:'cunfang',version:2,exportedAt:new Date().toISOString(),locs:db.locs,trash,photos};
   const blob=new Blob([JSON.stringify(data)],{type:'application/json'});
   const a=document.createElement('a');
   a.href=URL.createObjectURL(blob);
@@ -1803,7 +1885,7 @@ function pickImport(){
       else if(Array.isArray(d))locs=d;
       if(!locs)throw new Error('格式不对');
       const clean=locs.map(l=>({id:l.id||uid(),name:l.name||'没写名字',emoji:l.emoji||'box',note:l.note||'',hasImg:!!l.hasImg,items:(l.items||[]).map(it=>({id:it.id||uid(),name:it.name||'东西',qty:it.qty==null?1:it.qty,unit:it.unit||'',note:it.note||'',addedAt:it.addedAt||Date.now(),hasImg:!!it.hasImg}))}));
-      pendingImport={locs:clean,photos:d.photos||{},name:f.name};
+      pendingImport={locs:clean,photos:d.photos||{},trash:(Array.isArray(d.trash)?d.trash:[]),name:f.name};
       // 先问一句，给个反悔的机会
       $('impName').textContent=f.name;
       $('impIn').textContent=clean.length+' 个位置 · '+clean.reduce((n,l)=>n+l.items.length,0)+' 样东西 · '+Object.keys(pendingImport.photos).length+' 张照片';
@@ -1835,7 +1917,12 @@ async function impGo(){
   if(!pendingImport)return;
   const merge=impMergeOn;
   const {locs,photos}=pendingImport;
-  if(merge) mergeLocs(db.locs,locs); else db.locs=locs;
+  const trashIn=Array.isArray(pendingImport.trash)?pendingImport.trash:[];
+  if(merge) mergeLocs(db.locs,locs); else { db.locs=locs; db.trash=trashIn; }
+  if(merge&&trashIn.length){
+    if(!Array.isArray(db.trash))db.trash=[];
+    for(const r of trashIn){ if(!db.trash.some(x=>x.data&&r.data&&x.data.id===r.data.id)) db.trash.push(r); }
+  }
   if(!db.cur||!db.locs.some(l=>l.id===db.cur)) db.cur=db.locs[0]?db.locs[0].id:null;
   saveDB();
   const keys=Object.keys(photos||{});
@@ -2061,6 +2148,7 @@ function locSortEnd(){
 /* ================= 启动 ================= */
 setMode('list');
 $('searchInput').value=db.q||'';
+sweepTrash();
 renderAll();
 initSwipe();
 initLocSort();
