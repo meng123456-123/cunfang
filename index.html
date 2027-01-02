@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="物品存放位置">
@@ -37,6 +37,9 @@
   --fieldline:#3a3a3c;--emon:rgba(10,132,255,.26);--hair3:#3d3d40;--thumbface:#3a3a3c}
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+/* 卡片上的字一律不许选中：长按拖动不会再顺手把字选上、留下淡蓝选区 */
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 html,body{margin:0;height:100%;overflow:hidden}
 body{display:flex;flex-direction:column;background:var(--bg);color:var(--text);
   font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif}
@@ -699,7 +702,7 @@ function snapConfirm(i){
 }
 
 function uid(){return 'x'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
-const BUILD='v134 · 2027-01-02 15:49';
+const BUILD='v135 · 2027-01-02 16:02';
 function $(id){return document.getElementById(id)}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function btnFlash(id,txt){
@@ -1064,6 +1067,7 @@ function startSort(row,sec,y,x){
         pm:pmEl,pm0:pmEl?pmEl.scrollTop:0,sy:sy,sx:sx,ghost:null,gx:0,gy:0};
   row.classList.add('draging');
   row.style.transition='none';
+  try{ getSelection().removeAllRanges(); }catch(e){}
   rows.forEach(r=>{ if(r!==row) r.style.transition='transform .2s cubic-bezier(.22,1,.36,1)'; });
   try{ navigator.vibrate&&navigator.vibrate(12); }catch(e){}
   dropSlot(SORT.idx);
@@ -2082,6 +2086,7 @@ function locSortStart(wrap,y,x){
   LS={wrap,wraps,from:wraps.indexOf(wrap),idx:wraps.indexOf(wrap),pos,startY:y,lastY:y,
       ghost:g,pl,pl0:pl?pl.scrollTop:0,raf:0,tm:e=>{ if(e.cancelable)e.preventDefault(); }};
   wrap.classList.add('lsdrag');
+  try{ getSelection().removeAllRanges(); }catch(e){}
   document.addEventListener('touchmove',LS.tm,{passive:false});
   try{ navigator.vibrate&&navigator.vibrate(12); }catch(e){}
   locSortLoop();
@@ -2144,6 +2149,14 @@ function locSortEnd(){
   }
   repaintList();
 }
+
+/* 整个界面不许双指放大、不许双击放大，跟真 App 一样 */
+(function noZoom(){
+  ['gesturestart','gesturechange','gestureend'].forEach(k=>{
+    document.addEventListener(k,e=>{ if(e.cancelable)e.preventDefault(); },{passive:false});
+  });
+  document.addEventListener('dblclick',e=>{ if(e.cancelable)e.preventDefault(); },{passive:false});
+})();
 
 /* ================= 启动 ================= */
 setMode('list');
